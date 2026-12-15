@@ -9,14 +9,14 @@ website:
       - href: index.qmd
         text: Home
       - href: methodology.qmd
-        text: Methodology & PRISMA
+        text: Methodology
       - href: results.qmd
-        text: Main Findings
-      - href: scripts.qmd
-        text: Reproducible Scripts
+        text: Results
+      - href: reproducibility.qmd
+        text: Scripts
     right:
       - icon: github
-        href: https://github.com/<your-username>/<your-repo-name>
+        href: https://github.com/danielacojocaru07/nbody-biblio
         aria-label: GitHub Repository
 
 format:
