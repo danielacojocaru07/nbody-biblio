@@ -13,7 +13,7 @@ website:
       - href: results.qmd
         text: Results
       - href: reproducibility.qmd
-        text: Scripts
+        text: Reproducibility
     right:
       - icon: github
         href: https://github.com/danielacojocaru07/nbody-biblio

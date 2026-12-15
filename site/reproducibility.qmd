@@ -31,7 +31,7 @@ flowchart LR
     S2 --> RD["dataset_final.RData"]
     RD --> S3["03_figures_tables.R<br/>figures · tables · checks"]
     S3 --> O["site/figures/<br/>site/tables/"]
-    O --> Q["Quarto site<br/>(this website)"]
+    O --> Q["Quarto site<br/>(rendered to /docs)"]
 ```
 
 The scripts are independent of Biblioshiny and VOSviewer. The site itself does **not** recompute
@@ -46,6 +46,7 @@ identically on any machine.
 ├─ renv.lock                      locked R package versions
 ├─ .Rprofile                      activates renv
 ├─ .github/workflows/publish.yml  builds and publishes the site
+├─ docs/                          rendered site output (GitHub Pages root)
 ├─ data/
 │  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv
 │  └─ processed/                  dataset_final.csv, dataset_final.RData
@@ -70,7 +71,7 @@ identically on any machine.
 | R | 4.3 or later |
 | Quarto | 1.4 or later (the site uses Mermaid diagrams and panel tabsets) |
 | R packages (data) | `jsonlite`, `dplyr` |
-| R packages (analysis) | `bibliometrix`, `ggplot2`, `tidyr` |
+| R packages (analysis) | `bibliometrix`, `ggplot2`, `tidyr`, `maps` |
 | R packages (site) | `knitr`, `rmarkdown` |
 
 `bibliometrix` has many dependencies; on Linux, the system libraries for `curl`, `openssl` and
@@ -105,7 +106,7 @@ Rscript scripts/02_run_analysis.R
 Rscript scripts/03_figures_tables.R
 ```
 
-Then render the website:
+Then render the website (configured in `site/_quarto.yml` with `output-dir: ../docs`):
 
 ```bash
 quarto render site
@@ -181,7 +182,7 @@ Script 01 compares titles pairwise in plain R, so the de-duplication step can ta
 |---|---|
 | **Input** | `data/processed/dataset_final.RData` |
 | **Output** | `site/figures/*.png`, `site/tables/*.csv`, `site/tables/session_info.txt` |
-| **Packages** | `bibliometrix`, `dplyr`, `tidyr`, `ggplot2` |
+| **Packages** | `bibliometrix`, `dplyr`, `tidyr`, `ggplot2`, `maps` |
 
 **Steps**
 
@@ -190,10 +191,11 @@ Script 01 compares titles pairwise in plain R, so the de-duplication step can ta
 2. **Check against the paper.** Key corpus values are recomputed and compared with those
    reported in the paper (`tab_check_vs_paper.csv`).
 3. **Summary tables** from `biblioAnalysis()`.
-4. **Figures and tables**, numbered as in the paper: annual production (Fig. 2), sources over time
-   (Fig. 3), source h-index (Fig. 4), country map (Fig. 5), most locally cited references
-   (Fig. 6), co-citation network (Fig. 7), keyword network (Fig. 8), thematic map (Fig. 9), MCA
-   (Fig. 10), trend topics (Fig. 11), plus document types and citations per year.
+4. **Figures and tables (`fig01`–`fig12`)**: annual production (`fig01`), document types (`fig02`),
+   citations per year (`fig03`), sources over time (`fig04`), source h-index (`fig05`), country
+   production map via `ggplot2` + `maps` (`fig06`), most locally cited references (`fig07`),
+   co-citation network (`fig08`), keyword co-occurrence network (`fig09`), thematic map (`fig10`),
+   MCA (`fig11`), and trend topics (`fig12`).
 5. **Record the environment** in `session_info.txt`.
 
 Each block runs independently: if one analysis fails, the script prints `[FAILED] <name>` with
@@ -249,26 +251,21 @@ if (is.null(chk)) {
 
 ## 7. Building and publishing the site
 
-The site is a Quarto website in `site/`. Its pages read the committed figures and tables, plus
-the CSV files in `data/`, so rendering does not require `bibliometrix`.
+The site is a Quarto website in `site/`, configured with `output-dir: ../docs` so rendered
+files are written to the repository root `/docs`. Its pages read the committed figures and
+tables, plus the CSV files in `data/`, so rendering does not require `bibliometrix`.
 
 ```bash
-quarto render site        # builds site/_site/
+quarto render site        # builds ../docs/
 quarto preview site       # local preview with live reload
 ```
 
 If R cannot find its packages while rendering, make sure the renv project is active
 (`renv::activate()` from the repository root) and run the command from the repository root.
 
-**Publishing to GitHub Pages.** Either publish from your machine:
-
-```bash
-quarto publish gh-pages site
-```
-
-or use the workflow in `.github/workflows/publish.yml`, which rebuilds and publishes the site on
-every push to `main`. In the repository settings, set **Pages → Source** to the `gh-pages`
-branch.
+**Publishing to GitHub Pages.** Commit the rendered `/docs` output to `main` (or run the
+workflow in `.github/workflows/publish.yml`), and in GitHub repository settings set
+**Pages → Source** to deploy from the `main` branch and `/docs` folder.
 
 ## 8. Data availability and provenance {#data}
 
@@ -301,14 +298,3 @@ are the frozen reference for all results.
   were produced with the versions recorded in `renv.lock` and `session_info.txt`.
 - **Network layouts** are stochastic; the seed is fixed, but a different `bibliometrix` or
   `igraph` version can still change a layout, never the underlying values.
-
-## 10. Troubleshooting
-
-| Symptom | Likely cause and fix |
-|---|---|
-| Script cannot find `data/raw/...` | Not run from the repository root. `cd` to the root first. |
-| `[FAILED] fig…` in script 03 | A `bibliometrix` function differs in your version. Read the message; restore the locked versions with `renv::restore()`. |
-| Tables on *Main findings* say "not found" | Script 03 has not been run, or `site/tables/` was not committed. |
-| Figures are missing on the site | Same cause; run script 03 and re-render. |
-| `quarto render` cannot find R packages | The renv project is not active; run from the repository root. |
-| Observed counts differ from *Expected* | The raw exports were changed, or script 01 was edited; restore the original files in `data/raw/`. |

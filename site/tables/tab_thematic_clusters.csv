@@ -9,8 +9,7 @@ hamiltonian cycles 1.7
 hamiltonicity 1.2
 cycles 0.9
 planar graph 0.8","hamiltonian graph
-hamiltonians
-hamiltonian graphs",95,1.84756020181234,30.246007774785,4,5,"hamiltonian graph","#E41A1C80",1098,360.15850285285
+hamiltonians",95,1.84756020181234,30.246007774785,4,5,"hamiltonian graph","#E41A1C80",1098,360.15850285285
 2,"machine learning 6.9
 hamiltonian neural networks 3.8
 ordinary differential equations 3.6
@@ -21,8 +20,7 @@ neural ordinary differential equations 2.7
 hamiltonian systems 2
 neural ordinary differential equation 1.8
 deep neural networks 1.8","machine learning
-hamiltonian neural networks
-ordinary differential equations",46,3.55875693304619,31.1190950841726,5,6,"machine learning","#377EB880",523,150.480561383142
+hamiltonian neural networks",46,3.55875693304619,31.1190950841726,5,6,"machine learning","#377EB880",523,150.480561383142
 3,"neural-networks 6.2
 deep learning 4
 physics-informed neural networks 3.1
@@ -33,8 +31,7 @@ graph neural networks 2.2
 lagrange multipliers 2.1
 lagrangian 1.7
 forecasting 1.5","neural-networks
-deep learning
-physics-informed neural networks",47,4.92223851382034,27.5357902374479,6,3,"neural-networks","#4DAF4A80",554,139.507842946103
+deep learning",47,4.92223851382034,27.5357902374479,6,3,"neural-networks","#4DAF4A80",554,139.507842946103
 4,"neural networks 8.3
 artificial neural networks 2.7
 orbits 2.5
@@ -45,8 +42,7 @@ celestial mechanics 1.8
 stability 1.8
 systems 1.8
 numerical methods 1.6","neural networks
-artificial neural networks
-orbits",36,1.62565393845185,28.3328720380638,3,4,"neural networks","#984EA380",278,133.114412080632
+artificial neural networks",36,1.62565393845185,28.3328720380638,3,4,"neural networks","#984EA380",278,133.114412080632
 5,"interpretability 5.2
 algorithm 5.2
 property 4.5
@@ -57,8 +53,7 @@ article 4.1
 network architecture 3
 neural network 2.8
 convolution 2.3","interpretability
-algorithm
-property",17,1.40138951957134,25.5625878646241,2,1,"interpretability","#FF7F0080",129,79.8873743735848
+algorithm",17,1.40138951957134,25.5625878646241,2,1,"interpretability","#FF7F0080",129,79.8873743735848
 6,"hamilton cycle 11
 adjacency matrix 8.5
 spectral radius 6
@@ -68,5 +63,4 @@ locally traceable 4.4
 toeplitz graph 4.3
 hyper-hamiltonian graph 4.3
 polynomials 3.6","hamilton cycle
-adjacency matrix
-spectral radius",9,0.294443889443889,25.9639804639805,1,2,"hamilton cycle","#A6562880",60,52.8513063636875
+adjacency matrix",9,0.294443889443889,25.9639804639805,1,2,"hamilton cycle","#A6562880",60,52.8513063636875

@@ -1,17 +1,15 @@
 ---
-title: "Main Findings"
-subtitle: "What the 970-document corpus shows, organised by research question"
+title: "Results"
+subtitle: "The main findings of the bibliographic corpus organised by research question"
 ---
 
 ```{r}
 #| label: setup
 #| include: false
-# Read a table produced by scripts/03_figures_tables.R (NULL if not generated yet)
 rd <- function(name) {
   f <- file.path("tables", paste0(name, ".csv"))
   if (file.exists(f)) read.csv(f, check.names = FALSE, stringsAsFactors = FALSE) else NULL
 }
-# Print a table, or a notice if it has not been generated
 show_tab <- function(name, caption = NULL, n = Inf, ...) {
   d <- rd(name)
   if (is.null(d)) {
@@ -21,7 +19,6 @@ show_tab <- function(name, caption = NULL, n = Inf, ...) {
   }
 }
 ann <- rd("tab_annual_production")
-# Documents in a given year, read from the generated table (so the text matches the data)
 yv <- function(y) if (is.null(ann)) "…" else ann$Freq[ann$Year == y]
 ```
 
@@ -57,7 +54,7 @@ The corpus covers **970 documents from 2015 to 2024**. Production grew from `r y
 documents in 2015 to `r yv(2020)` in 2020, then expanded faster: `r yv(2021)` in 2021,
 `r yv(2022)` in 2022, `r yv(2023)` in 2023 and a peak of `r yv(2024)` in 2024 (@fig-production).
 
-![Annual scientific production.](figures/fig02_annual_production.png){#fig-production width=90%}
+![Annual scientific production.](figures/fig01_annual_production.png){#fig-production width=90%}
 
 ```{r}
 #| results: asis
@@ -76,7 +73,7 @@ counted in the final year, so the last year is not truncated. See
 belongs to the 2020 publication cohort (29.52), preceded by 2019 (25.88). More recent cohorts
 have lower means, as expected from their shorter accumulation period.
 
-![Mean total citations per document, by publication year.](figures/figB_citations_by_year.png){#fig-citations width=80%}
+![Mean total citations per document, by publication year.](figures/fig03_citations_by_year.png){#fig-citations width=80%}
 
 ```{r}
 #| results: asis
@@ -97,7 +94,13 @@ show_tab("tab_MostCitedPapers", caption = "Most globally cited documents", n = 1
 
 **Document types.**
 
-![Document types in the corpus.](figures/figA_document_types.png){#fig-doctypes width=70%}
+![Document types in the corpus.](figures/fig02_document_types.png){#fig-doctypes width=70%}
+
+```{r}
+#| results: asis
+#| echo: false
+show_tab("tab_document_types", caption = "Documents per document type")
+```
 
 **Takeaway.** Visibility of the field increased markedly from 2020. Because the corpus is broad,
 this growth reflects the wider intersection of machine learning, mathematical modelling and
@@ -113,7 +116,13 @@ combinatorics journals close behind (@fig-sources). A substantial portion of the
 literature therefore concerns **mathematical graph theory** rather than physical systems, which
 is a direct consequence of the shared *Hamiltonian* terminology.
 
-![Cumulative production of the most productive sources.](figures/fig03_sources_production.png){#fig-sources width=85%}
+![Cumulative production of the most productive sources.](figures/fig04_sources_production.png){#fig-sources width=85%}
+
+```{r}
+#| results: asis
+#| echo: false
+show_tab("tab_sources_growth", caption = "Cumulative source production over time", n = 10)
+```
 
 Production alone does not indicate relevance, so source impact is examined as well
 (@fig-hindex). Several venues are particularly relevant to the physical and methodological
@@ -124,18 +133,13 @@ dimensions of the study:
 - **Machine learning:** *Advances in Neural Information Processing Systems* and
   *Proceedings of Machine Learning Research*.
 
-![Sources characterised by their h-index within the corpus.](figures/fig04_sources_hindex.png){#fig-hindex width=85%}
+![Sources characterised by their h-index within the corpus.](figures/fig05_sources_hindex.png){#fig-hindex width=85%}
 
 ```{r}
 #| results: asis
 #| echo: false
 show_tab("tab_sources_hindex", caption = "Source impact within the corpus (top 10 by h-index)", digits = 2)
 ```
-
-<!-- TODO(Daniela): the paper quotes per-source document and "local citation" counts
-     (e.g. J. Comput. Phys.: 11 documents / 351; MNRAS: 12 / 266; ApJ: 9 / 234; NeurIPS: 7 / 1,269;
-     PMLR: 10 / 178). Compare them with tab_sources_hindex.csv (NP and TC columns) and, if they
-     differ, update the prose or add a local-citation table to scripts/03. -->
 
 **Institutions and countries.** The most productive affiliations are the University of Arizona
 (13 documents), Northwestern Polytechnic University (12), the University of Texas at Austin (12),
@@ -144,12 +148,13 @@ Shanghai Jiao Tong University (11) and Stanford University (11). By correspondin
 citations (2,607) than China (2,179). Activity is spread across many communities, and the
 rankings describe the **complete corpus**, not institutions specialised in *N*-body dynamics.
 
-![Geographical distribution of research activity.](figures/fig05_country_production.png){#fig-map width=95%}
+![Geographical distribution of research activity.](figures/fig06_country_production.png){#fig-map width=95%}
 
 ```{r}
 #| results: asis
 #| echo: false
 show_tab("tab_top_affiliations", caption = "Most productive affiliations (documents)", n = 10)
+show_tab("tab_country_production", caption = "Country production (all authors)", n = 10)
 show_tab("tab_MostProdCountries", caption = "Most productive countries (corresponding author)", n = 10)
 ```
 
@@ -182,7 +187,7 @@ complementary directions:
 - **Physics-Informed Neural Networks** incorporate governing physical equations into the
   learning process.
 
-![Most locally cited references.](figures/fig06_local_references.png){#fig-localrefs width=90%}
+![Most locally cited references.](figures/fig07_local_references.png){#fig-localrefs width=90%}
 
 ```{r}
 #| results: asis
@@ -197,7 +202,7 @@ Rubanova, Bettencourt, Kingma and Battaglia appear among the connected reference
 modelling, neural differential equations and relational representations thus share
 interdisciplinary foundations.
 
-![Co-citation network of the most cited references.](figures/fig07_cocitation_network.png){#fig-cocitation width=95%}
+![Co-citation network of the most cited references.](figures/fig08_cocitation_network.png){#fig-cocitation width=95%}
 
 ```{r}
 #| results: asis
@@ -237,7 +242,7 @@ learning*, *neural-networks*, *ordinary differential equations*, *dynamical syst
 *physics-informed neural networks* and *Hamiltonian neural networks*. Centrality describes a
 term's position in the network, not its scientific relevance to Hamiltonian mechanics.
 
-![Keyword co-occurrence network.](figures/fig08_keyword_network.png){#fig-kwnet width=95%}
+![Keyword co-occurrence network.](figures/fig09_keyword_network.png){#fig-kwnet width=95%}
 
 ```{r}
 #| results: asis
@@ -252,14 +257,20 @@ while machine learning, neural-network and neural-ODE terms form the central, mo
 prominence of graph-theoretic terminology affects the clusters, which is why the map also helps
 expose the limits of an initially broad search.
 
-![Thematic map of the corpus.](figures/fig09_thematic_map.png){#fig-thematic width=90%}
+![Thematic map of the corpus.](figures/fig10_thematic_map.png){#fig-thematic width=90%}
+
+```{r}
+#| results: asis
+#| echo: false
+show_tab("tab_thematic_clusters", caption = "Thematic map clusters", n = 15, digits = 3)
+```
 
 **Factorial analysis.** Multiple Correspondence Analysis (@fig-mca) separates graph-theoretic
 terminology from machine-learning and neural-network methodology. It is **exploratory**: the
 dimensions depend on the broad composition of the corpus and on keyword normalisation, and are
 not a definitive classification of the field.
 
-![Multiple Correspondence Analysis of keywords.](figures/fig10_mca.png){#fig-mca width=90%}
+![Multiple Correspondence Analysis of keywords.](figures/fig11_mca.png){#fig-mca width=90%}
 
 **Takeaway.** The corpus contains several interconnected but not equivalent research directions.
 The distinction between combinatorial graph theory, graph-based machine learning and Hamiltonian
@@ -280,7 +291,13 @@ frequency.
 - **Message passing** spans roughly 2017–2022, indicating a sustained presence of graph-based
   computation.
 
-![Temporal evolution of keywords (trend topics).](figures/fig11_trend_topics.png){#fig-trends width=90%}
+![Temporal evolution of keywords (trend topics).](figures/fig12_trend_topics.png){#fig-trends width=90%}
+
+```{r}
+#| results: asis
+#| echo: false
+show_tab("tab_trend_topics", caption = "Trend topics summary", n = 15, digits = 2)
+```
 
 These patterns indicate a gradual rise of machine-learning and neural-modelling vocabulary within
 the broader literature. The presence of a term does not establish that every corresponding
@@ -323,21 +340,6 @@ The selection of publications and sources for that stage should therefore priori
 explicitly addresses **physical dynamical systems, interacting particle models and
 structure-aware neural approaches**, rather than relying only on global citation rankings or
 keyword frequencies.
-
-## Reproducing this page
-
-Every figure and table above is produced by `scripts/03_figures_tables.R`. Its first step
-compares key corpus values with those reported in the paper:
-
-```{r}
-#| results: asis
-#| echo: false
-show_tab("tab_check_vs_paper", caption = "Consistency check: values reported in the paper vs. values recomputed from the data", digits = 2)
-```
-
-See [Reproducibility](reproducibility.qmd) for the full procedure.
-
-## References {.unnumbered}
 
 ::: {#refs}
 :::
