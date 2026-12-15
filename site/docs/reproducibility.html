@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Reproducibility – Bibliometric Investigation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-48eea8e06ff06eb442a2daacfce5ac08.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Bibliometric Investigation</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./methodology.html"> 
+<span class="menu-text">Methodology</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./results.html"> 
+<span class="menu-text">Results</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./reproducibility.html" aria-current="page"> 
+<span class="menu-text">Scripts</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/danielacojocaru07/nbody-biblio"> <i class="bi bi-github" role="img" aria-label="GitHub Repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#pipeline-overview" id="toc-pipeline-overview" class="nav-link active" data-scroll-target="#pipeline-overview">1. Pipeline overview</a></li>
+  <li><a href="#repository-layout" id="toc-repository-layout" class="nav-link" data-scroll-target="#repository-layout">2. Repository layout</a></li>
+  <li><a href="#environment" id="toc-environment" class="nav-link" data-scroll-target="#environment">3. Environment</a>
+  <ul class="collapse">
+  <li><a href="#requirements" id="toc-requirements" class="nav-link" data-scroll-target="#requirements">Requirements</a></li>
+  <li><a href="#restoring-the-environment" id="toc-restoring-the-environment" class="nav-link" data-scroll-target="#restoring-the-environment">Restoring the environment</a></li>
+  <li><a href="#creating-or-updating-the-lockfile-maintainers" id="toc-creating-or-updating-the-lockfile-maintainers" class="nav-link" data-scroll-target="#creating-or-updating-the-lockfile-maintainers">Creating or updating the lockfile (maintainers)</a></li>
+  </ul></li>
+  <li><a href="#running-the-pipeline" id="toc-running-the-pipeline" class="nav-link" data-scroll-target="#running-the-pipeline">4. Running the pipeline</a></li>
+  <li><a href="#script-reference" id="toc-script-reference" class="nav-link" data-scroll-target="#script-reference">5. Script reference</a>
+  <ul class="collapse">
+  <li><a href="#script-01" id="toc-script-01" class="nav-link" data-scroll-target="#script-01"><code>01_prepare_dataset.R</code></a></li>
+  <li><a href="#script-02" id="toc-script-02" class="nav-link" data-scroll-target="#script-02"><code>02_run_analysis.R</code></a></li>
+  <li><a href="#script-03" id="toc-script-03" class="nav-link" data-scroll-target="#script-03"><code>03_figures_tables.R</code></a></li>
+  </ul></li>
+  <li><a href="#expected-values" id="toc-expected-values" class="nav-link" data-scroll-target="#expected-values">6. Expected values</a></li>
+  <li><a href="#building-and-publishing-the-site" id="toc-building-and-publishing-the-site" class="nav-link" data-scroll-target="#building-and-publishing-the-site">7. Building and publishing the site</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">8. Data availability and provenance</a></li>
+  <li><a href="#known-limitations" id="toc-known-limitations" class="nav-link" data-scroll-target="#known-limitations">9. Known limitations</a></li>
+  <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting">10. Troubleshooting</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Reproducibility</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<p class="subtitle lead">Environment, scripts, expected values and how to rebuild the site</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Every number, table and figure of this investigation can be regenerated from the raw database exports with three R scripts. This page documents the environment, each script step by step, the values a correct run must produce, and how the website is built from the results.</p>
+<section id="pipeline-overview" class="level2">
+<h2 class="anchored" data-anchor-id="pipeline-overview">1. Pipeline overview</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+    R["data/raw/&lt;br/&gt;Scopus · WoS · OpenAlex&lt;br/&gt;Q1 + Q2 exports"] --&gt; S1["01_prepare_dataset.R&lt;br/&gt;merge · harmonise · de-duplicate"]
+    S1 --&gt; F["data/processed/&lt;br/&gt;dataset_final.csv"]
+    F --&gt; S2["02_run_analysis.R&lt;br/&gt;bibliometrix object M"]
+    S2 --&gt; RD["dataset_final.RData"]
+    RD --&gt; S3["03_figures_tables.R&lt;br/&gt;figures · tables · checks"]
+    S3 --&gt; O["site/figures/&lt;br/&gt;site/tables/"]
+    O --&gt; Q["Quarto site&lt;br/&gt;(this website)"]
+</pre>
+</div>
+<p></p><figcaption> From raw database exports to the published site.</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The scripts are independent of Biblioshiny and VOSviewer. The site itself does <strong>not</strong> recompute anything heavy: it reads the figures and tables written by script 03, so it renders quickly and identically on any machine.</p>
+</section>
+<section id="repository-layout" class="level2">
+<h2 class="anchored" data-anchor-id="repository-layout">2. Repository layout</h2>
+<pre class="text"><code>.
+├─ README.md
+├─ renv.lock                      locked R package versions
+├─ .Rprofile                      activates renv
+├─ .github/workflows/publish.yml  builds and publishes the site
+├─ data/
+│  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv
+│  └─ processed/                  dataset_final.csv, dataset_final.RData
+├─ scripts/
+│  ├─ 01_prepare_dataset.R
+│  ├─ 02_run_analysis.R
+│  └─ 03_figures_tables.R
+└─ site/                          Quarto project
+   ├─ _quarto.yml
+   ├─ index.qmd · scope.qmd · methodology.qmd · results.qmd · reproducibility.qmd
+   ├─ references.bib
+   ├─ figures/                    written by script 03
+   └─ tables/                     written by script 03</code></pre>
+</section>
+<section id="environment" class="level2">
+<h2 class="anchored" data-anchor-id="environment">3. Environment</h2>
+<section id="requirements" class="level3">
+<h3 class="anchored" data-anchor-id="requirements">Requirements</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>4.3 or later</td>
+</tr>
+<tr class="even">
+<td>Quarto</td>
+<td>1.4 or later (the site uses Mermaid diagrams and panel tabsets)</td>
+</tr>
+<tr class="odd">
+<td>R packages (data)</td>
+<td><code>jsonlite</code>, <code>dplyr</code></td>
+</tr>
+<tr class="even">
+<td>R packages (analysis)</td>
+<td><code>bibliometrix</code>, <code>ggplot2</code>, <code>tidyr</code></td>
+</tr>
+<tr class="odd">
+<td>R packages (site)</td>
+<td><code>knitr</code>, <code>rmarkdown</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>bibliometrix</code> has many dependencies; on Linux, the system libraries for <code>curl</code>, <code>openssl</code> and <code>xml2</code> are needed before installing it.</p>
+<p>The exact package versions are pinned with <strong>renv</strong>. After running script 03, the versions used are also written to <a href="tables/session_info.txt"><code>site/tables/session_info.txt</code></a>.</p>
+</section>
+<section id="restoring-the-environment" class="level3">
+<h3 class="anchored" data-anchor-id="restoring-the-environment">Restoring the environment</h3>
+<p>From the repository root, in R:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"renv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">restore</span>()        <span class="co"># installs the versions listed in renv.lock</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="creating-or-updating-the-lockfile-maintainers" class="level3">
+<h3 class="anchored" data-anchor-id="creating-or-updating-the-lockfile-maintainers">Creating or updating the lockfile (maintainers)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>()           <span class="co"># first time only</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">snapshot</span>()       <span class="co"># after installing or upgrading packages</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="running-the-pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="running-the-pipeline">4. Running the pipeline</h2>
+<p>All scripts must be run <strong>from the repository root</strong>, in order:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/01_prepare_dataset.R</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/02_run_analysis.R</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/03_figures_tables.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then render the website:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on ~1,850 records. Scripts 01 and 02 print their key counts as messages; compare them with the <a href="#expected-values">expected values</a> below.</p>
+</section>
+<section id="script-reference" class="level2">
+<h2 class="anchored" data-anchor-id="script-reference">5. Script reference</h2>
+<section id="script-01" class="level3">
+<h3 class="anchored" data-anchor-id="script-01"><code>01_prepare_dataset.R</code></h3>
+<p><strong>Purpose.</strong> Turn the six raw exports into one de-duplicated table of records.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Input</strong></td>
+<td><code>data/raw/Scopus_Q1.csv</code>, <code>Scopus_Q2.csv</code>, <code>WoS_Q1.txt</code>, <code>WoS_Q2.txt</code>, <code>OpenAlex_Q1.json</code>, <code>OpenAlex_Q2.json</code></td>
+</tr>
+<tr class="even">
+<td><strong>Output</strong></td>
+<td><code>data/raw/Scopus_merged.csv</code>, <code>WoS_merged.txt</code>, <code>OpenAlex_merged.json</code>, <code>data/raw/dataset_raw.csv</code>, <code>data/processed/dataset_final.csv</code></td>
+</tr>
+<tr class="odd">
+<td><strong>Packages</strong></td>
+<td><code>jsonlite</code>, <code>dplyr</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps</strong></p>
+<ol type="1">
+<li><strong>Merge Q1 and Q2 per database.</strong> Scopus (CSV) and WoS (tab-delimited) files are read with all columns as text and stacked; the OpenAlex JSON files are unwrapped from their <code>records</code> list and concatenated. The three merged files are written next to the originals.</li>
+<li><strong>Harmonise the schemas.</strong> The three native formats are mapped to one 21-column table (<code>Source_Database</code>, <code>Title</code>, <code>Authors</code>, <code>Year</code>, <code>DOI</code>, <code>Cited_by_Count</code>, <code>Document_Type</code>, <code>Record_ID</code>, <code>Author_Full_Names</code>, <code>Source_Title</code>, <code>Publisher</code>, <code>ISSN</code>, <code>Keywords</code>, <code>Keywords_Plus</code>, <code>Affiliations</code>, <code>Corresponding_Author</code>, <code>Open_Access</code>, <code>Abstract</code>, <code>Cited_References</code>, <code>Language</code>, <code>Subject_Categories</code>). The field mapping is in the <a href="./methodology.html#field-harmonisation">Methodology</a>. Fields a source does not provide are left empty (for OpenAlex: keywords plus, abstract, references, subject categories). The result is saved as <code>dataset_raw.csv</code>.</li>
+<li><strong>Print the raw counts</strong> per database and in total.</li>
+<li><strong>De-duplicate</strong> (<code>deduplicate_records()</code>): sort by database priority (WoS, Scopus, OpenAlex) and year; drop repeated normalised DOIs; then drop records whose normalised title is identical or a near-duplicate (token Jaccard ≥ 0.85 and sequence similarity ≥ 0.90, titles of at least 25 characters differing by at most 20). Details in <a href="./methodology.html#dedup">Methodology</a>. The surviving records are saved as <code>dataset_final.csv</code>.</li>
+</ol>
+</section>
+<section id="script-02" class="level3">
+<h3 class="anchored" data-anchor-id="script-02"><code>02_run_analysis.R</code></h3>
+<p><strong>Purpose.</strong> Convert <code>dataset_final.csv</code> into the <code>bibliometrix</code> data frame <code>M</code>.</p>
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td><strong>Input</strong></td>
+<td><code>data/processed/dataset_final.csv</code></td>
+</tr>
+<tr class="even">
+<td><strong>Output</strong></td>
+<td><code>data/processed/dataset_final.RData</code> (object <code>M</code>)</td>
+</tr>
+<tr class="odd">
+<td><strong>Packages</strong></td>
+<td><code>bibliometrix</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps</strong></p>
+<ol type="1">
+<li><strong>Read the final CSV</strong> (empty strings and <code>NA</code> become missing values).</li>
+<li><strong>Recode the publication year.</strong> Records dated 2025 (early-access articles) are assigned to 2024, so the study period is 2015–2024. The script prints how many records were recoded; the CSV keeps the original year.</li>
+<li><strong>Harmonise authors.</strong> OpenAlex names (“First Last”) become <code>LAST F</code>; Scopus and WoS names are reduced to upper-case initials form, so one author has one label across databases.</li>
+<li><strong>Normalise document types</strong> to <code>ARTICLE</code>, <code>REVIEW</code>, <code>PREPRINT</code> or <code>CONFERENCE PAPER</code>.</li>
+<li><strong>Build <code>M</code></strong> with WoS field tags (<code>AU</code>, <code>AF</code>, <code>TI</code>, <code>SO</code>, <code>PY</code>, <code>TC</code>, <code>DT</code>, <code>DE</code>, <code>ID</code>, <code>AB</code>, <code>C1</code>, <code>RP</code>, <code>CR</code>, <code>LA</code>, <code>WC</code>, <code>PU</code>, <code>SN</code>, <code>OA</code>, <code>DI</code>, <code>UT</code>, <code>SOURCE_DB</code>). Text fields are upper-cased; OpenAlex affiliations are set to missing; <code>NR</code> (number of references) is computed; records without author, title or year are dropped.</li>
+<li><strong>Finish and save.</strong> The short reference <code>SR</code> is generated with <code>metaTagExtraction()</code>, the object is tagged <code>DB = "ISI"</code>, saved, and a <code>biblioAnalysis()</code> summary is printed.</li>
+</ol>
+</section>
+<section id="script-03" class="level3">
+<h3 class="anchored" data-anchor-id="script-03"><code>03_figures_tables.R</code></h3>
+<p><strong>Purpose.</strong> Produce every figure and table shown on the <a href="./results.html">Main findings</a> page.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Input</strong></td>
+<td><code>data/processed/dataset_final.RData</code></td>
+</tr>
+<tr class="even">
+<td><strong>Output</strong></td>
+<td><code>site/figures/*.png</code>, <code>site/tables/*.csv</code>, <code>site/tables/session_info.txt</code></td>
+</tr>
+<tr class="odd">
+<td><strong>Packages</strong></td>
+<td><code>bibliometrix</code>, <code>dplyr</code>, <code>tidyr</code>, <code>ggplot2</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Steps</strong></p>
+<ol type="1">
+<li><strong>Derive fields.</strong> Country and institution tags are extracted; author keywords and Keywords Plus are merged into one keyword field.</li>
+<li><strong>Check against the paper.</strong> Key corpus values are recomputed and compared with those reported in the paper (<code>tab_check_vs_paper.csv</code>).</li>
+<li><strong>Summary tables</strong> from <code>biblioAnalysis()</code>.</li>
+<li><strong>Figures and tables</strong>, numbered as in the paper: annual production (Fig. 2), sources over time (Fig. 3), source h-index (Fig. 4), country map (Fig. 5), most locally cited references (Fig. 6), co-citation network (Fig. 7), keyword network (Fig. 8), thematic map (Fig. 9), MCA (Fig. 10), trend topics (Fig. 11), plus document types and citations per year.</li>
+<li><strong>Record the environment</strong> in <code>session_info.txt</code>.</li>
+</ol>
+<p>Each block runs independently: if one analysis fails, the script prints <code>[FAILED] &lt;name&gt;</code> with the reason and continues. Parameters are listed in the <a href="./methodology.html#analysis-parameters">Methodology</a>, and the random seed is fixed (<code>set.seed(2026)</code>).</p>
+</section>
+</section>
+<section id="expected-values" class="level2">
+<h2 class="anchored" data-anchor-id="expected-values">6. Expected values</h2>
+<p>A correct run of scripts 01 and 02 reproduces the values below. The first table shows the <strong>raw hits per query</strong>, as they appear in the exports in <code>data/raw/</code>; the second compares the corpus counts with the data files in this repository when the site is built.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Database</th>
+<th style="text-align: right;">Query 1</th>
+<th style="text-align: right;">Query 2</th>
+<th style="text-align: right;">Q1 + Q2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scopus</td>
+<td style="text-align: right;">249</td>
+<td style="text-align: right;">501</td>
+<td style="text-align: right;">750</td>
+</tr>
+<tr class="even">
+<td>Web of Science</td>
+<td style="text-align: right;">168</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;">443</td>
+</tr>
+<tr class="odd">
+<td>OpenAlex</td>
+<td style="text-align: right;">234</td>
+<td style="text-align: right;">426</td>
+<td style="text-align: right;">660</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>651</strong></td>
+<td style="text-align: right;"><strong>1,202</strong></td>
+<td style="text-align: right;"><strong>1,853</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div id="tbl-expected" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-expected-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Expected corpus counts vs.&nbsp;counts computed from the data files
+</figcaption>
+<div aria-describedby="tbl-expected-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: right;">Expected</th>
+<th style="text-align: right;">Observed</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Records identified (Scopus)</td>
+<td style="text-align: right;">750</td>
+<td style="text-align: right;">750</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Records identified (Web of Science)</td>
+<td style="text-align: right;">443</td>
+<td style="text-align: right;">443</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Records identified (OpenAlex)</td>
+<td style="text-align: right;">660</td>
+<td style="text-align: right;">660</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Records identified (total)</td>
+<td style="text-align: right;">1,853</td>
+<td style="text-align: right;">1,853</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unique records after de-duplication</td>
+<td style="text-align: right;">970</td>
+<td style="text-align: right;">970</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Duplicates removed</td>
+<td style="text-align: right;">883</td>
+<td style="text-align: right;">883</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Retained from Web of Science</td>
+<td style="text-align: right;">436</td>
+<td style="text-align: right;">436</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Retained from Scopus</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: left;">match</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Retained from OpenAlex</td>
+<td style="text-align: right;">210</td>
+<td style="text-align: right;">210</td>
+<td style="text-align: left;">match</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The values reported in the paper are recomputed from <code>dataset_final.RData</code> by script 03 and compared in the next table (empty until script 03 has run).</p>
+<div id="tbl-paper-check" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl quarto-uncaptioned" id="tbl-paper-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2
+</figcaption>
+<div aria-describedby="tbl-paper-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-stdout">
+<pre><code>*Run `scripts/03_figures_tables.R` to generate this table.*</code></pre>
+</div>
+</div>
+</figure>
+</div>
+</section>
+<section id="building-and-publishing-the-site" class="level2">
+<h2 class="anchored" data-anchor-id="building-and-publishing-the-site">7. Building and publishing the site</h2>
+<p>The site is a Quarto website in <code>site/</code>. Its pages read the committed figures and tables, plus the CSV files in <code>data/</code>, so rendering does not require <code>bibliometrix</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site        <span class="co"># builds site/_site/</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview site       <span class="co"># local preview with live reload</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If R cannot find its packages while rendering, make sure the renv project is active (<code>renv::activate()</code> from the repository root) and run the command from the repository root.</p>
+<p><strong>Publishing to GitHub Pages.</strong> Either publish from your machine:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> publish gh-pages site</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>or use the workflow in <code>.github/workflows/publish.yml</code>, which rebuilds and publishes the site on every push to <code>main</code>. In the repository settings, set <strong>Pages → Source</strong> to the <code>gh-pages</code> branch.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">8. Data availability and provenance</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>How the data were obtained</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scopus</td>
+<td>Advanced search with the strings in <a href="./methodology.html#queries">Methodology</a>, exported as CSV</td>
+<td>November 2026</td>
+</tr>
+<tr class="even">
+<td>Web of Science</td>
+<td>Core Collection search with the strings above, exported as tab-delimited text</td>
+<td>November 2026</td>
+</tr>
+<tr class="odd">
+<td>OpenAlex</td>
+<td>API queries with the strings above; query text and date are stored in each JSON file</td>
+<td>November 2026</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Licensing of database exports
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Scopus and Web of Science exports are provided under the databases’ licence terms, which may restrict public redistribution of full records. Before publishing the repository, check what your institution’s licence allows. If redistribution is restricted, publish only identifiers (Scopus EID, WoS accession number, DOI) together with the queries, and let readers re-export the records. OpenAlex data are openly licensed (CC0).</p>
+</div>
+</div>
+<p>Database content changes over time (new records, corrected metadata, updated citation counts), so re-running the queries later will not return exactly the same records. The exports in <code>data/raw/</code> are the frozen reference for all results.</p>
+</section>
+<section id="known-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="known-limitations">9. Known limitations</h2>
+<ul>
+<li><strong>Author names</strong> are harmonised to surname + initials; different people sharing both are merged and one person with several spellings is split, so author counts are approximate.</li>
+<li><strong>No relevance screening</strong> was applied, so off-topic (mostly graph-theoretic) records are in the corpus. See <a href="./methodology.html#quality">Data quality</a>.</li>
+<li><strong>Software versions.</strong> <code>bibliometrix</code> changes function arguments between versions; the figures were produced with the versions recorded in <code>renv.lock</code> and <code>session_info.txt</code>.</li>
+<li><strong>Network layouts</strong> are stochastic; the seed is fixed, but a different <code>bibliometrix</code> or <code>igraph</code> version can still change a layout, never the underlying values.</li>
+</ul>
+</section>
+<section id="troubleshooting" class="level2">
+<h2 class="anchored" data-anchor-id="troubleshooting">10. Troubleshooting</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Likely cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Script cannot find <code>data/raw/...</code></td>
+<td>Not run from the repository root. <code>cd</code> to the root first.</td>
+</tr>
+<tr class="even">
+<td><code>[FAILED] fig…</code> in script 03</td>
+<td>A <code>bibliometrix</code> function differs in your version. Read the message; restore the locked versions with <code>renv::restore()</code>.</td>
+</tr>
+<tr class="odd">
+<td>Tables on <em>Main findings</em> say “not found”</td>
+<td>Script 03 has not been run, or <code>site/tables/</code> was not committed.</td>
+</tr>
+<tr class="even">
+<td>Figures are missing on the site</td>
+<td>Same cause; run script 03 and re-render.</td>
+</tr>
+<tr class="odd">
+<td><code>quarto render</code> cannot find R packages</td>
+<td>The renv project is not active; run from the repository root.</td>
+</tr>
+<tr class="even">
+<td>Observed counts differ from <em>Expected</em></td>
+<td>The raw exports were changed, or script 01 was edited; restore the original files in <code>data/raw/</code>.</td>
+</tr>
+</tbody>
+</table>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Reproducibility"</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Environment, scripts, expected values and how to rebuild the site"</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>read_csv_utf8 <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="fu">read.csv</span>(p, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>, <span class="at">encoding =</span> <span class="st">"UTF-8"</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">na.strings =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>))</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read_csv_utf8</span>(<span class="st">"../data/raw/dataset_raw.csv"</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>df  <span class="ot">&lt;-</span> <span class="fu">read_csv_utf8</span>(<span class="st">"../data/processed/dataset_final.csv"</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>rd <span class="ot">&lt;-</span> <span class="cf">function</span>(name) {</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="st">"tables"</span>, <span class="fu">paste0</span>(name, <span class="st">".csv"</span>))</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">file.exists</span>(f)) <span class="fu">read.csv</span>(f, <span class="at">check.names =</span> <span class="cn">FALSE</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>) <span class="cf">else</span> <span class="cn">NULL</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>Every number, table and figure of this investigation can be regenerated from the raw database</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>exports with three R scripts. This page documents the environment, each script step by step, the</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>values a correct run must produce, and how the website is built from the results.</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Pipeline overview</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="in">```{mermaid}</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>%%| fig-cap: <span class="ot">"</span><span class="st">From raw database exports to the published site.</span><span class="ot">"</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>flowchart LR</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    R[<span class="ot">"</span><span class="st">data/raw/&lt;br/&gt;Scopus · WoS · OpenAlex&lt;br/&gt;Q1 + Q2 exports</span><span class="ot">"</span>] --&gt; S1[<span class="ot">"</span><span class="st">01_prepare_dataset.R&lt;br/&gt;merge · harmonise · de-duplicate</span><span class="ot">"</span>]</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    S1 --&gt; F[<span class="ot">"</span><span class="st">data/processed/&lt;br/&gt;dataset_final.csv</span><span class="ot">"</span>]</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    F --&gt; S2[<span class="ot">"</span><span class="st">02_run_analysis.R&lt;br/&gt;bibliometrix object M</span><span class="ot">"</span>]</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    S2 --&gt; RD[<span class="ot">"</span><span class="st">dataset_final.RData</span><span class="ot">"</span>]</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    RD --&gt; S3[<span class="ot">"</span><span class="st">03_figures_tables.R&lt;br/&gt;figures · tables · checks</span><span class="ot">"</span>]</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    S3 --&gt; O[<span class="ot">"</span><span class="st">site/figures/&lt;br/&gt;site/tables/</span><span class="ot">"</span>]</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    O --&gt; Q[<span class="ot">"</span><span class="st">Quarto site&lt;br/&gt;(this website)</span><span class="ot">"</span>]</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>The scripts are independent of Biblioshiny and VOSviewer. The site itself does **not** recompute</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>anything heavy: it reads the figures and tables written by script 03, so it renders quickly and</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>identically on any machine.</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Repository layout</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a><span class="in">```text</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a><span class="in">.</span></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a><span class="in">├─ README.md</span></span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a><span class="in">├─ renv.lock                      locked R package versions</span></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a><span class="in">├─ .Rprofile                      activates renv</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a><span class="in">├─ .github/workflows/publish.yml  builds and publishes the site</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a><span class="in">├─ data/</span></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv</span></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a><span class="in">│  └─ processed/                  dataset_final.csv, dataset_final.RData</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a><span class="in">├─ scripts/</span></span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 01_prepare_dataset.R</span></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 02_run_analysis.R</span></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a><span class="in">│  └─ 03_figures_tables.R</span></span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a><span class="in">└─ site/                          Quarto project</span></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ _quarto.yml</span></span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ index.qmd · scope.qmd · methodology.qmd · results.qmd · reproducibility.qmd</span></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ references.bib</span></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ figures/                    written by script 03</span></span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a><span class="in">   └─ tables/                     written by script 03</span></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Environment</span></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a><span class="fu">### Requirements</span></span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Component <span class="pp">|</span> Requirement <span class="pp">|</span></span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> 4.3 or later <span class="pp">|</span></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Quarto <span class="pp">|</span> 1.4 or later (the site uses Mermaid diagrams and panel tabsets) <span class="pp">|</span></span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (data) <span class="pp">|</span> <span class="in">`jsonlite`</span>, <span class="in">`dplyr`</span> <span class="pp">|</span></span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (analysis) <span class="pp">|</span> <span class="in">`bibliometrix`</span>, <span class="in">`ggplot2`</span>, <span class="in">`tidyr`</span> <span class="pp">|</span></span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (site) <span class="pp">|</span> <span class="in">`knitr`</span>, <span class="in">`rmarkdown`</span> <span class="pp">|</span></span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a><span class="in">`bibliometrix`</span> has many dependencies; on Linux, the system libraries for <span class="in">`curl`</span>, <span class="in">`openssl`</span> and</span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a><span class="in">`xml2`</span> are needed before installing it.</span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>The exact package versions are pinned with **renv**. After running script 03, the versions used</span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a>are also written to <span class="co">[</span><span class="ot">`site/tables/session_info.txt`</span><span class="co">](tables/session_info.txt)</span>.</span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a><span class="fu">### Restoring the environment</span></span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a>From the repository root, in R:</span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"renv"</span>)</span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">restore</span>()        <span class="co"># installs the versions listed in renv.lock</span></span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a><span class="fu">### Creating or updating the lockfile (maintainers)</span></span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>()           <span class="co"># first time only</span></span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">snapshot</span>()       <span class="co"># after installing or upgrading packages</span></span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Running the pipeline</span></span>
+<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a>All scripts must be run **from the repository root**, in order:</span>
+<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/01_prepare_dataset.R</span>
+<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/02_run_analysis.R</span>
+<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/03_figures_tables.R</span>
+<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a>Then render the website:</span>
+<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site</span>
+<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on</span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>~1,850 records. Scripts 01 and 02 print their key counts as messages; compare them with the</span>
+<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">expected values</span><span class="co">](#expected-values)</span> below.</span>
+<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Script reference</span></span>
+<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a><span class="fu">### `01_prepare_dataset.R` {#script-01}</span></span>
+<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a>**Purpose.** Turn the six raw exports into one de-duplicated table of records.</span>
+<span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Input** <span class="pp">|</span> <span class="in">`data/raw/Scopus_Q1.csv`</span>, <span class="in">`Scopus_Q2.csv`</span>, <span class="in">`WoS_Q1.txt`</span>, <span class="in">`WoS_Q2.txt`</span>, <span class="in">`OpenAlex_Q1.json`</span>, <span class="in">`OpenAlex_Q2.json`</span> <span class="pp">|</span></span>
+<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Output** <span class="pp">|</span> <span class="in">`data/raw/Scopus_merged.csv`</span>, <span class="in">`WoS_merged.txt`</span>, <span class="in">`OpenAlex_merged.json`</span>, <span class="in">`data/raw/dataset_raw.csv`</span>, <span class="in">`data/processed/dataset_final.csv`</span> <span class="pp">|</span></span>
+<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Packages** <span class="pp">|</span> <span class="in">`jsonlite`</span>, <span class="in">`dplyr`</span> <span class="pp">|</span></span>
+<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a>**Steps**</span>
+<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Merge Q1 and Q2 per database.** Scopus (CSV) and WoS (tab-delimited) files are read with all</span>
+<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1"></a>   columns as text and stacked; the OpenAlex JSON files are unwrapped from their <span class="in">`records`</span> list</span>
+<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a>   and concatenated. The three merged files are written next to the originals.</span>
+<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Harmonise the schemas.** The three native formats are mapped to one 21-column table</span>
+<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a>   (<span class="in">`Source_Database`</span>, <span class="in">`Title`</span>, <span class="in">`Authors`</span>, <span class="in">`Year`</span>, <span class="in">`DOI`</span>, <span class="in">`Cited_by_Count`</span>, <span class="in">`Document_Type`</span>,</span>
+<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Record_ID`</span>, <span class="in">`Author_Full_Names`</span>, <span class="in">`Source_Title`</span>, <span class="in">`Publisher`</span>, <span class="in">`ISSN`</span>, <span class="in">`Keywords`</span>,</span>
+<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Keywords_Plus`</span>, <span class="in">`Affiliations`</span>, <span class="in">`Corresponding_Author`</span>, <span class="in">`Open_Access`</span>, <span class="in">`Abstract`</span>,</span>
+<span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Cited_References`</span>, <span class="in">`Language`</span>, <span class="in">`Subject_Categories`</span>). The field mapping is in the</span>
+<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a>   <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#field-harmonisation)</span>. Fields a source does not provide are left</span>
+<span id="cb9-145"><a href="#cb9-145" aria-hidden="true" tabindex="-1"></a>   empty (for OpenAlex: keywords plus, abstract, references, subject categories). The result is</span>
+<span id="cb9-146"><a href="#cb9-146" aria-hidden="true" tabindex="-1"></a>   saved as <span class="in">`dataset_raw.csv`</span>.</span>
+<span id="cb9-147"><a href="#cb9-147" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Print the raw counts** per database and in total.</span>
+<span id="cb9-148"><a href="#cb9-148" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**De-duplicate** (<span class="in">`deduplicate_records()`</span>): sort by database priority (WoS, Scopus, OpenAlex)</span>
+<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1"></a>   and year; drop repeated normalised DOIs; then drop records whose normalised title is identical</span>
+<span id="cb9-150"><a href="#cb9-150" aria-hidden="true" tabindex="-1"></a>   or a near-duplicate (token Jaccard ≥ 0.85 and sequence similarity ≥ 0.90, titles of at least</span>
+<span id="cb9-151"><a href="#cb9-151" aria-hidden="true" tabindex="-1"></a>   25 characters differing by at most 20). Details in</span>
+<span id="cb9-152"><a href="#cb9-152" aria-hidden="true" tabindex="-1"></a>   <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#dedup)</span>. The surviving records are saved as <span class="in">`dataset_final.csv`</span>.</span>
+<span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a><span class="fu">### `02_run_analysis.R` {#script-02}</span></span>
+<span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a>**Purpose.** Convert <span class="in">`dataset_final.csv`</span> into the <span class="in">`bibliometrix`</span> data frame <span class="in">`M`</span>.</span>
+<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Input** <span class="pp">|</span> <span class="in">`data/processed/dataset_final.csv`</span> <span class="pp">|</span></span>
+<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Output** <span class="pp">|</span> <span class="in">`data/processed/dataset_final.RData`</span> (object <span class="in">`M`</span>) <span class="pp">|</span></span>
+<span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Packages** <span class="pp">|</span> <span class="in">`bibliometrix`</span> <span class="pp">|</span></span>
+<span id="cb9-163"><a href="#cb9-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-164"><a href="#cb9-164" aria-hidden="true" tabindex="-1"></a>**Steps**</span>
+<span id="cb9-165"><a href="#cb9-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Read the final CSV** (empty strings and <span class="in">`NA`</span> become missing values).</span>
+<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Recode the publication year.** Records dated 2025 (early-access articles) are assigned to</span>
+<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a>   2024, so the study period is 2015–2024. The script prints how many records were recoded; the</span>
+<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a>   CSV keeps the original year.</span>
+<span id="cb9-170"><a href="#cb9-170" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Harmonise authors.** OpenAlex names ("First Last") become <span class="in">`LAST F`</span>; Scopus and WoS names are</span>
+<span id="cb9-171"><a href="#cb9-171" aria-hidden="true" tabindex="-1"></a>   reduced to upper-case initials form, so one author has one label across databases.</span>
+<span id="cb9-172"><a href="#cb9-172" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Normalise document types** to <span class="in">`ARTICLE`</span>, <span class="in">`REVIEW`</span>, <span class="in">`PREPRINT`</span> or <span class="in">`CONFERENCE PAPER`</span>.</span>
+<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Build `M`** with WoS field tags (<span class="in">`AU`</span>, <span class="in">`AF`</span>, <span class="in">`TI`</span>, <span class="in">`SO`</span>, <span class="in">`PY`</span>, <span class="in">`TC`</span>, <span class="in">`DT`</span>, <span class="in">`DE`</span>, <span class="in">`ID`</span>, <span class="in">`AB`</span>,</span>
+<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a>   <span class="in">`C1`</span>, <span class="in">`RP`</span>, <span class="in">`CR`</span>, <span class="in">`LA`</span>, <span class="in">`WC`</span>, <span class="in">`PU`</span>, <span class="in">`SN`</span>, <span class="in">`OA`</span>, <span class="in">`DI`</span>, <span class="in">`UT`</span>, <span class="in">`SOURCE_DB`</span>). Text fields are</span>
+<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a>   upper-cased; OpenAlex affiliations are set to missing; <span class="in">`NR`</span> (number of references) is</span>
+<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a>   computed; records without author, title or year are dropped.</span>
+<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**Finish and save.** The short reference <span class="in">`SR`</span> is generated with <span class="in">`metaTagExtraction()`</span>, the</span>
+<span id="cb9-178"><a href="#cb9-178" aria-hidden="true" tabindex="-1"></a>   object is tagged <span class="in">`DB = "ISI"`</span>, saved, and a <span class="in">`biblioAnalysis()`</span> summary is printed.</span>
+<span id="cb9-179"><a href="#cb9-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a><span class="fu">### `03_figures_tables.R` {#script-03}</span></span>
+<span id="cb9-181"><a href="#cb9-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-182"><a href="#cb9-182" aria-hidden="true" tabindex="-1"></a>**Purpose.** Produce every figure and table shown on the <span class="co">[</span><span class="ot">Main findings</span><span class="co">](results.qmd)</span> page.</span>
+<span id="cb9-183"><a href="#cb9-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-184"><a href="#cb9-184" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb9-185"><a href="#cb9-185" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb9-186"><a href="#cb9-186" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Input** <span class="pp">|</span> <span class="in">`data/processed/dataset_final.RData`</span> <span class="pp">|</span></span>
+<span id="cb9-187"><a href="#cb9-187" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Output** <span class="pp">|</span> <span class="in">`site/figures/*.png`</span>, <span class="in">`site/tables/*.csv`</span>, <span class="in">`site/tables/session_info.txt`</span> <span class="pp">|</span></span>
+<span id="cb9-188"><a href="#cb9-188" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Packages** <span class="pp">|</span> <span class="in">`bibliometrix`</span>, <span class="in">`dplyr`</span>, <span class="in">`tidyr`</span>, <span class="in">`ggplot2`</span> <span class="pp">|</span></span>
+<span id="cb9-189"><a href="#cb9-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-190"><a href="#cb9-190" aria-hidden="true" tabindex="-1"></a>**Steps**</span>
+<span id="cb9-191"><a href="#cb9-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-192"><a href="#cb9-192" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Derive fields.** Country and institution tags are extracted; author keywords and Keywords</span>
+<span id="cb9-193"><a href="#cb9-193" aria-hidden="true" tabindex="-1"></a>   Plus are merged into one keyword field.</span>
+<span id="cb9-194"><a href="#cb9-194" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Check against the paper.** Key corpus values are recomputed and compared with those</span>
+<span id="cb9-195"><a href="#cb9-195" aria-hidden="true" tabindex="-1"></a>   reported in the paper (<span class="in">`tab_check_vs_paper.csv`</span>).</span>
+<span id="cb9-196"><a href="#cb9-196" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Summary tables** from <span class="in">`biblioAnalysis()`</span>.</span>
+<span id="cb9-197"><a href="#cb9-197" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Figures and tables**, numbered as in the paper: annual production (Fig. 2), sources over time</span>
+<span id="cb9-198"><a href="#cb9-198" aria-hidden="true" tabindex="-1"></a>   (Fig. 3), source h-index (Fig. 4), country map (Fig. 5), most locally cited references</span>
+<span id="cb9-199"><a href="#cb9-199" aria-hidden="true" tabindex="-1"></a>   (Fig. 6), co-citation network (Fig. 7), keyword network (Fig. 8), thematic map (Fig. 9), MCA</span>
+<span id="cb9-200"><a href="#cb9-200" aria-hidden="true" tabindex="-1"></a>   (Fig. 10), trend topics (Fig. 11), plus document types and citations per year.</span>
+<span id="cb9-201"><a href="#cb9-201" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Record the environment** in <span class="in">`session_info.txt`</span>.</span>
+<span id="cb9-202"><a href="#cb9-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-203"><a href="#cb9-203" aria-hidden="true" tabindex="-1"></a>Each block runs independently: if one analysis fails, the script prints <span class="in">`[FAILED] &lt;name&gt;`</span> with</span>
+<span id="cb9-204"><a href="#cb9-204" aria-hidden="true" tabindex="-1"></a>the reason and continues. Parameters are listed in the</span>
+<span id="cb9-205"><a href="#cb9-205" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#analysis-parameters)</span>, and the random seed is fixed</span>
+<span id="cb9-206"><a href="#cb9-206" aria-hidden="true" tabindex="-1"></a>(<span class="in">`set.seed(2026)`</span>).</span>
+<span id="cb9-207"><a href="#cb9-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-208"><a href="#cb9-208" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Expected values {#expected-values}</span></span>
+<span id="cb9-209"><a href="#cb9-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-210"><a href="#cb9-210" aria-hidden="true" tabindex="-1"></a>A correct run of scripts 01 and 02 reproduces the values below. The first table shows the</span>
+<span id="cb9-211"><a href="#cb9-211" aria-hidden="true" tabindex="-1"></a>**raw hits per query**, as they appear in the exports in <span class="in">`data/raw/`</span>; the second compares the</span>
+<span id="cb9-212"><a href="#cb9-212" aria-hidden="true" tabindex="-1"></a>corpus counts with the data files in this repository when the site is built.</span>
+<span id="cb9-213"><a href="#cb9-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-214"><a href="#cb9-214" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Database <span class="pp">|</span> Query 1 <span class="pp">|</span> Query 2 <span class="pp">|</span> Q1 + Q2 <span class="pp">|</span></span>
+<span id="cb9-215"><a href="#cb9-215" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---:|---:|---:|</span></span>
+<span id="cb9-216"><a href="#cb9-216" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scopus <span class="pp">|</span> 249 <span class="pp">|</span> 501 <span class="pp">|</span> 750 <span class="pp">|</span></span>
+<span id="cb9-217"><a href="#cb9-217" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Web of Science <span class="pp">|</span> 168 <span class="pp">|</span> 275 <span class="pp">|</span> 443 <span class="pp">|</span></span>
+<span id="cb9-218"><a href="#cb9-218" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenAlex <span class="pp">|</span> 234 <span class="pp">|</span> 426 <span class="pp">|</span> 660 <span class="pp">|</span></span>
+<span id="cb9-219"><a href="#cb9-219" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Total** | **651** | **1,202** | **1,853** <span class="pp">|</span></span>
+<span id="cb9-220"><a href="#cb9-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-223"><a href="#cb9-223" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-224"><a href="#cb9-224" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-expected</span></span>
+<span id="cb9-225"><a href="#cb9-225" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb9-226"><a href="#cb9-226" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Expected corpus counts vs. counts computed from the data files"</span></span>
+<span id="cb9-227"><a href="#cb9-227" aria-hidden="true" tabindex="-1"></a>cnt <span class="ot">&lt;-</span> <span class="cf">function</span>(d, s) <span class="fu">sum</span>(d<span class="sc">$</span>Source_Database <span class="sc">==</span> s)</span>
+<span id="cb9-228"><a href="#cb9-228" aria-hidden="true" tabindex="-1"></a>exp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb9-229"><a href="#cb9-229" aria-hidden="true" tabindex="-1"></a>  <span class="at">Quantity =</span> <span class="fu">c</span>(<span class="st">"Records identified (Scopus)"</span>, <span class="st">"Records identified (Web of Science)"</span>,</span>
+<span id="cb9-230"><a href="#cb9-230" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Records identified (OpenAlex)"</span>, <span class="st">"Records identified (total)"</span>,</span>
+<span id="cb9-231"><a href="#cb9-231" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Unique records after de-duplication"</span>, <span class="st">"Duplicates removed"</span>,</span>
+<span id="cb9-232"><a href="#cb9-232" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Retained from Web of Science"</span>, <span class="st">"Retained from Scopus"</span>, <span class="st">"Retained from OpenAlex"</span>),</span>
+<span id="cb9-233"><a href="#cb9-233" aria-hidden="true" tabindex="-1"></a>  <span class="at">Expected =</span> <span class="fu">c</span>(<span class="dv">750</span>, <span class="dv">443</span>, <span class="dv">660</span>, <span class="dv">1853</span>, <span class="dv">970</span>, <span class="dv">883</span>, <span class="dv">436</span>, <span class="dv">324</span>, <span class="dv">210</span>),</span>
+<span id="cb9-234"><a href="#cb9-234" aria-hidden="true" tabindex="-1"></a>  <span class="at">Observed =</span> <span class="fu">c</span>(<span class="fu">cnt</span>(raw, <span class="st">"Scopus"</span>), <span class="fu">cnt</span>(raw, <span class="st">"Web of Science"</span>), <span class="fu">cnt</span>(raw, <span class="st">"OpenAlex"</span>), <span class="fu">nrow</span>(raw),</span>
+<span id="cb9-235"><a href="#cb9-235" aria-hidden="true" tabindex="-1"></a>               <span class="fu">nrow</span>(df), <span class="fu">nrow</span>(raw) <span class="sc">-</span> <span class="fu">nrow</span>(df),</span>
+<span id="cb9-236"><a href="#cb9-236" aria-hidden="true" tabindex="-1"></a>               <span class="fu">cnt</span>(df, <span class="st">"Web of Science"</span>), <span class="fu">cnt</span>(df, <span class="st">"Scopus"</span>), <span class="fu">cnt</span>(df, <span class="st">"OpenAlex"</span>))</span>
+<span id="cb9-237"><a href="#cb9-237" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-238"><a href="#cb9-238" aria-hidden="true" tabindex="-1"></a>exp<span class="sc">$</span>Status <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(exp<span class="sc">$</span>Expected <span class="sc">==</span> exp<span class="sc">$</span>Observed, <span class="st">"match"</span>, <span class="st">"DIFFERS"</span>)</span>
+<span id="cb9-239"><a href="#cb9-239" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(exp, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>))</span>
+<span id="cb9-240"><a href="#cb9-240" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-241"><a href="#cb9-241" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-242"><a href="#cb9-242" aria-hidden="true" tabindex="-1"></a>The values reported in the paper are recomputed from <span class="in">`dataset_final.RData`</span> by script 03 and</span>
+<span id="cb9-243"><a href="#cb9-243" aria-hidden="true" tabindex="-1"></a>compared in the next table (empty until script 03 has run).</span>
+<span id="cb9-244"><a href="#cb9-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-247"><a href="#cb9-247" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb9-248"><a href="#cb9-248" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-paper-check</span></span>
+<span id="cb9-249"><a href="#cb9-249" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb9-250"><a href="#cb9-250" aria-hidden="true" tabindex="-1"></a>chk <span class="ot">&lt;-</span> <span class="fu">rd</span>(<span class="st">"tab_check_vs_paper"</span>)</span>
+<span id="cb9-251"><a href="#cb9-251" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.null</span>(chk)) {</span>
+<span id="cb9-252"><a href="#cb9-252" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"*Run `scripts/03_figures_tables.R` to generate this table.*"</span>)</span>
+<span id="cb9-253"><a href="#cb9-253" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb9-254"><a href="#cb9-254" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(chk, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Values reported in the paper vs. recomputed values"</span>)</span>
+<span id="cb9-255"><a href="#cb9-255" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-256"><a href="#cb9-256" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-257"><a href="#cb9-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-258"><a href="#cb9-258" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Building and publishing the site</span></span>
+<span id="cb9-259"><a href="#cb9-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-260"><a href="#cb9-260" aria-hidden="true" tabindex="-1"></a>The site is a Quarto website in <span class="in">`site/`</span>. Its pages read the committed figures and tables, plus</span>
+<span id="cb9-261"><a href="#cb9-261" aria-hidden="true" tabindex="-1"></a>the CSV files in <span class="in">`data/`</span>, so rendering does not require <span class="in">`bibliometrix`</span>.</span>
+<span id="cb9-262"><a href="#cb9-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-263"><a href="#cb9-263" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb9-264"><a href="#cb9-264" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site        <span class="co"># builds site/_site/</span></span>
+<span id="cb9-265"><a href="#cb9-265" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview site       <span class="co"># local preview with live reload</span></span>
+<span id="cb9-266"><a href="#cb9-266" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-267"><a href="#cb9-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-268"><a href="#cb9-268" aria-hidden="true" tabindex="-1"></a>If R cannot find its packages while rendering, make sure the renv project is active</span>
+<span id="cb9-269"><a href="#cb9-269" aria-hidden="true" tabindex="-1"></a>(<span class="in">`renv::activate()`</span> from the repository root) and run the command from the repository root.</span>
+<span id="cb9-270"><a href="#cb9-270" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-271"><a href="#cb9-271" aria-hidden="true" tabindex="-1"></a>**Publishing to GitHub Pages.** Either publish from your machine:</span>
+<span id="cb9-272"><a href="#cb9-272" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-273"><a href="#cb9-273" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb9-274"><a href="#cb9-274" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> publish gh-pages site</span>
+<span id="cb9-275"><a href="#cb9-275" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-276"><a href="#cb9-276" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-277"><a href="#cb9-277" aria-hidden="true" tabindex="-1"></a>or use the workflow in <span class="in">`.github/workflows/publish.yml`</span>, which rebuilds and publishes the site on</span>
+<span id="cb9-278"><a href="#cb9-278" aria-hidden="true" tabindex="-1"></a>every push to <span class="in">`main`</span>. In the repository settings, set **Pages → Source** to the <span class="in">`gh-pages`</span></span>
+<span id="cb9-279"><a href="#cb9-279" aria-hidden="true" tabindex="-1"></a>branch.</span>
+<span id="cb9-280"><a href="#cb9-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-281"><a href="#cb9-281" aria-hidden="true" tabindex="-1"></a><span class="fu">## 8. Data availability and provenance {#data}</span></span>
+<span id="cb9-282"><a href="#cb9-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-283"><a href="#cb9-283" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Source <span class="pp">|</span> How the data were obtained <span class="pp">|</span> Date <span class="pp">|</span></span>
+<span id="cb9-284"><a href="#cb9-284" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb9-285"><a href="#cb9-285" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scopus <span class="pp">|</span> Advanced search with the strings in <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#queries)</span>, exported as CSV <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
+<span id="cb9-286"><a href="#cb9-286" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Web of Science <span class="pp">|</span> Core Collection search with the strings above, exported as tab-delimited text <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
+<span id="cb9-287"><a href="#cb9-287" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenAlex <span class="pp">|</span> API queries with the strings above; query text and date are stored in each JSON file <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
+<span id="cb9-288"><a href="#cb9-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-289"><a href="#cb9-289" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
+<span id="cb9-290"><a href="#cb9-290" aria-hidden="true" tabindex="-1"></a><span class="fu">## Licensing of database exports</span></span>
+<span id="cb9-291"><a href="#cb9-291" aria-hidden="true" tabindex="-1"></a>Scopus and Web of Science exports are provided under the databases' licence terms, which may</span>
+<span id="cb9-292"><a href="#cb9-292" aria-hidden="true" tabindex="-1"></a>restrict public redistribution of full records. Before publishing the repository, check what your</span>
+<span id="cb9-293"><a href="#cb9-293" aria-hidden="true" tabindex="-1"></a>institution's licence allows. If redistribution is restricted, publish only identifiers (Scopus</span>
+<span id="cb9-294"><a href="#cb9-294" aria-hidden="true" tabindex="-1"></a>EID, WoS accession number, DOI) together with the queries, and let readers re-export the records.</span>
+<span id="cb9-295"><a href="#cb9-295" aria-hidden="true" tabindex="-1"></a>OpenAlex data are openly licensed (CC0).</span>
+<span id="cb9-296"><a href="#cb9-296" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-297"><a href="#cb9-297" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-298"><a href="#cb9-298" aria-hidden="true" tabindex="-1"></a>Database content changes over time (new records, corrected metadata, updated citation counts), so</span>
+<span id="cb9-299"><a href="#cb9-299" aria-hidden="true" tabindex="-1"></a>re-running the queries later will not return exactly the same records. The exports in <span class="in">`data/raw/`</span></span>
+<span id="cb9-300"><a href="#cb9-300" aria-hidden="true" tabindex="-1"></a>are the frozen reference for all results.</span>
+<span id="cb9-301"><a href="#cb9-301" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-302"><a href="#cb9-302" aria-hidden="true" tabindex="-1"></a><span class="fu">## 9. Known limitations</span></span>
+<span id="cb9-303"><a href="#cb9-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-304"><a href="#cb9-304" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Author names** are harmonised to surname + initials; different people sharing both are merged</span>
+<span id="cb9-305"><a href="#cb9-305" aria-hidden="true" tabindex="-1"></a>  and one person with several spellings is split, so author counts are approximate.</span>
+<span id="cb9-306"><a href="#cb9-306" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**No relevance screening** was applied, so off-topic (mostly graph-theoretic) records are in the</span>
+<span id="cb9-307"><a href="#cb9-307" aria-hidden="true" tabindex="-1"></a>  corpus. See <span class="co">[</span><span class="ot">Data quality</span><span class="co">](methodology.qmd#quality)</span>.</span>
+<span id="cb9-308"><a href="#cb9-308" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Software versions.** <span class="in">`bibliometrix`</span> changes function arguments between versions; the figures</span>
+<span id="cb9-309"><a href="#cb9-309" aria-hidden="true" tabindex="-1"></a>  were produced with the versions recorded in <span class="in">`renv.lock`</span> and <span class="in">`session_info.txt`</span>.</span>
+<span id="cb9-310"><a href="#cb9-310" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Network layouts** are stochastic; the seed is fixed, but a different <span class="in">`bibliometrix`</span> or</span>
+<span id="cb9-311"><a href="#cb9-311" aria-hidden="true" tabindex="-1"></a>  <span class="in">`igraph`</span> version can still change a layout, never the underlying values.</span>
+<span id="cb9-312"><a href="#cb9-312" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-313"><a href="#cb9-313" aria-hidden="true" tabindex="-1"></a><span class="fu">## 10. Troubleshooting</span></span>
+<span id="cb9-314"><a href="#cb9-314" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-315"><a href="#cb9-315" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Symptom <span class="pp">|</span> Likely cause and fix <span class="pp">|</span></span>
+<span id="cb9-316"><a href="#cb9-316" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb9-317"><a href="#cb9-317" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Script cannot find <span class="in">`data/raw/...`</span> <span class="pp">|</span> Not run from the repository root. <span class="in">`cd`</span> to the root first. <span class="pp">|</span></span>
+<span id="cb9-318"><a href="#cb9-318" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`[FAILED] fig…`</span> in script 03 <span class="pp">|</span> A <span class="in">`bibliometrix`</span> function differs in your version. Read the message; restore the locked versions with <span class="in">`renv::restore()`</span>. <span class="pp">|</span></span>
+<span id="cb9-319"><a href="#cb9-319" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Tables on *Main findings* say "not found" <span class="pp">|</span> Script 03 has not been run, or <span class="in">`site/tables/`</span> was not committed. <span class="pp">|</span></span>
+<span id="cb9-320"><a href="#cb9-320" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Figures are missing on the site <span class="pp">|</span> Same cause; run script 03 and re-render. <span class="pp">|</span></span>
+<span id="cb9-321"><a href="#cb9-321" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`quarto render`</span> cannot find R packages <span class="pp">|</span> The renv project is not active; run from the repository root. <span class="pp">|</span></span>
+<span id="cb9-322"><a href="#cb9-322" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Observed counts differ from *Expected* <span class="pp">|</span> The raw exports were changed, or script 01 was edited; restore the original files in <span class="in">`data/raw/`</span>. <span class="pp">|</span></span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

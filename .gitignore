@@ -1,7 +1,6 @@
 /.quarto/
 **/*.quarto_ipynb
 /site/_site/
-/site/docs/
 .Rhistory
 .RData
 .Rproj.user/
