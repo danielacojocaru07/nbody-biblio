@@ -83,8 +83,8 @@ show_tab("tab_citations_by_year", caption = "Documents and mean citations by pub
 
 The most cited papers are foundational methodological works linking machine learning with
 mathematical and physical structure: Neural Ordinary Differential Equations
-[@chen2018], Hamiltonian Neural Networks [@greydanus2019] and Physics-Informed Neural Networks
-[@raissi2019].
+(Chen et al., 2018), Hamiltonian Neural Networks (Greydanus et al., 2019) and Physics-Informed Neural Networks
+(Raissi et al., 2019).
 
 ```{r}
 #| results: asis
@@ -315,14 +315,14 @@ stand out as relevant to gravitational *N*-body dynamics:
 
 1. **Hamiltonian and Lagrangian neural approaches** encode the mathematical structure of
    mechanical systems in the model, which matters for conserving physical quantities over long
-   trajectories [@greydanus2019; @cranmer2020].
+   trajectories (Greydanus et al., 2019; Cranmer et al., 2020).
 2. **Physics-informed learning** introduces governing equations and physical constraints
-   through the training objective [@raissi2019; @karniadakis2021].
+   through the training objective (Raissi et al., 2019; Karniadakis et al., 2021).
 3. **Graph-based and relational architectures** represent interacting entities and their
    relationships directly, a natural fit for systems where pairwise interactions determine the
-   dynamics [@battaglia2016; @sanchezgonzalez2019].
+   dynamics (Battaglia et al., 2016; Sanchez-Gonzalez et al., 2019).
 4. **Neural ODEs** connect learned dynamics with numerical integration and continuous-time
-   modelling, so the choice of model and of integrator are linked [@chen2018].
+   modelling, so the choice of model and of integrator are linked (Chen et al., 2018).
 
 ::: {.callout-tip}
 ## What the evidence does and does not show
@@ -340,6 +340,3 @@ The selection of publications and sources for that stage should therefore priori
 explicitly addresses **physical dynamical systems, interacting particle models and
 structure-aware neural approaches**, rather than relying only on global citation rankings or
 keyword frequencies.
-
-::: {#refs}
-:::

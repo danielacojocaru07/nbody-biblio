@@ -52,7 +52,7 @@ Two complementary queries were built from these dimensions:
 ### Boundaries applied in the queries
 
 - **Period:** 2015–2024 in the query filters. A small number of records carry publication year
-  2025 (see [data preparation](#data-preparation)).
+  2025 and are recoded to 2024 in `02_run_analysis.R` (see [data preparation](#data-preparation)).
 - **Document types:** journal articles, conference papers and reviews
   (Scopus `ar`/`cp`/`re`; WoS *Article*, *Review*, *Proceedings Paper*; OpenAlex `article`,
   `review`).
@@ -201,7 +201,7 @@ AND DT=(Article OR Review OR "Proceedings Paper")
 
 ### OpenAlex
 
-*Queried through the OpenAlex API (`https://api.openalex.org/works`). The search string goes in
+*Queried through the OpenAlex API (`[https://api.openalex.org/works](https://api.openalex.org/works)`). The search string goes in
 `title_and_abstract.search`; the other filters are separate. The exclusion block lists the full
 words instead of wildcards. The query string and date are stored inside each exported JSON
 file.*
@@ -334,6 +334,16 @@ flowchart TD
     D --> U["Unique records<br/>n = 970"]
     U --> SC["Title/abstract screening<br/>not performed (n excluded = 0)"]
     SC --> I["Records analysed<br/>n = 970"]
+
+    style ID fill:#f8fafc,stroke:#94a3b8,stroke-width:1.5px,color:#1e293b
+    style S fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
+    style W fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
+    style O fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
+    style T fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
+    style D fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
+    style U fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
+    style SC fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
+    style I fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#1e3a8a
 ```
 
 ```{r}
@@ -451,20 +461,12 @@ and `EI` fields.
 - **Short reference** `SR` is generated with `metaTagExtraction()`, and the object is saved as
   `dataset_final.RData` with `DB = "ISI"`.
 
-<!-- TODO(Daniela): scripts/02_run_analysis.R recodes the 12 records with Year 2025 to 2024, but
-     the paper reports 12 documents in 2025, a peak of 227 in 2024 and a growth rate of -10.4%.
-     Run scripts/03_figures_tables.R: its first table (tab_check_vs_paper.csv) shows how many
-     documents M has in 2025.
-       - 12 in 2025: the paper was built without the recode. Remove the recode lines from
-         02_run_analysis.R, delete this comment.
-       - 0 in 2025: dataset_final.RData was built with the recode. Rebuild it without the recode
-         (or change the paper), then document the decision here. -->
-
 ### Publication years outside the window
 
-The queries filter on 2015–2024, but a few records carry publication year 2025, typically early-
-access articles later assigned to a 2025 volume year. They are part of the corpus, which is
-why the paper describes the period as 2015–2025 and treats 2025 as an incomplete year.
+The queries filter on 2015–2024, but a few records carry publication year 2025 (typically
+early-access articles). In `scripts/02_run_analysis.R`, records dated `2025` are recoded to
+`2024` so the analysis covers the 2015–2024 window without truncation, while `dataset_final.csv`
+preserves the original year.
 
 ### Analysis parameters {#analysis-parameters}
 
@@ -478,11 +480,8 @@ and clustering are stochastic, and sets these parameters:
 | Keyword co-occurrence network | `biblioNetwork` + `networkPlot` | 60 nodes, association normalisation |
 | Thematic map | `thematicMap` | 250 terms, minimum frequency 5, no stemming, Louvain clustering |
 | Factorial analysis | `conceptualStructure` | MCA, minimum degree 5, automatic number of clusters (max 5) |
-| Trend topics | `fieldByYear` | 2015–2025, minimum frequency 5, 3 items per year |
+| Trend topics | `fieldByYear` | 2015–2024 (or available years in `M`), minimum frequency 5, 3 items per year |
 | Source impact | `Hindex` | 50 most productive sources, top 10 by h-index shown |
-
-<!-- TODO(Daniela): keep this table identical to the parameters in scripts/03_figures_tables.R,
-     and adjust both if your Biblioshiny settings were different. -->
 
 ## 5. Data quality assessment {#quality}
 

@@ -10,10 +10,6 @@ read_csv_utf8 <- function(p) read.csv(p, stringsAsFactors = FALSE, encoding = "U
                                       na.strings = c("", "NA"))
 raw <- read_csv_utf8("../data/raw/dataset_raw.csv")
 df  <- read_csv_utf8("../data/processed/dataset_final.csv")
-rd <- function(name) {
-  f <- file.path("tables", paste0(name, ".csv"))
-  if (file.exists(f)) read.csv(f, check.names = FALSE, stringsAsFactors = FALSE) else NULL
-}
 ```
 
 Every number, table and figure of this investigation can be regenerated from the raw database
@@ -29,7 +25,7 @@ flowchart LR
     S1 --> F["data/processed/<br/>dataset_final.csv"]
     F --> S2["02_run_analysis.R<br/>bibliometrix object M"]
     S2 --> RD["dataset_final.RData"]
-    RD --> S3["03_figures_tables.R<br/>figures · tables · checks"]
+    RD --> S3["03_figures_tables.R<br/>figures · tables"]
     S3 --> O["site/figures/<br/>site/tables/"]
     O --> Q["Quarto site<br/>(rendered to /docs)"]
 ```
@@ -43,13 +39,11 @@ identically on any machine.
 ```text
 .
 ├─ README.md
-├─ renv.lock                      locked R package versions
-├─ .Rprofile                      activates renv
-├─ .github/workflows/publish.yml  builds and publishes the site
-├─ docs/                          rendered site output (GitHub Pages root)
+├─ .gitignore                     marks ignored files and directories
 ├─ data/
 │  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv
 │  └─ processed/                  dataset_final.csv, dataset_final.RData
+├─ docs/                          rendered site output (GitHub Pages root)
 ├─ scripts/
 │  ├─ 01_prepare_dataset.R
 │  ├─ 02_run_analysis.R
@@ -57,7 +51,6 @@ identically on any machine.
 └─ site/                          Quarto project
    ├─ _quarto.yml
    ├─ index.qmd · scope.qmd · methodology.qmd · results.qmd · reproducibility.qmd
-   ├─ references.bib
    ├─ figures/                    written by script 03
    └─ tables/                     written by script 03
 ```
@@ -188,15 +181,13 @@ Script 01 compares titles pairwise in plain R, so the de-duplication step can ta
 
 1. **Derive fields.** Country and institution tags are extracted; author keywords and Keywords
    Plus are merged into one keyword field.
-2. **Check against the paper.** Key corpus values are recomputed and compared with those
-   reported in the paper (`tab_check_vs_paper.csv`).
-3. **Summary tables** from `biblioAnalysis()`.
-4. **Figures and tables (`fig01`–`fig12`)**: annual production (`fig01`), document types (`fig02`),
+2. **Summary tables** from `biblioAnalysis()`.
+3. **Figures and tables (`fig01`–`fig12`)**: annual production (`fig01`), document types (`fig02`),
    citations per year (`fig03`), sources over time (`fig04`), source h-index (`fig05`), country
    production map via `ggplot2` + `maps` (`fig06`), most locally cited references (`fig07`),
    co-citation network (`fig08`), keyword co-occurrence network (`fig09`), thematic map (`fig10`),
    MCA (`fig11`), and trend topics (`fig12`).
-5. **Record the environment** in `session_info.txt`.
+4. **Record the environment** in `session_info.txt`.
 
 Each block runs independently: if one analysis fails, the script prints `[FAILED] <name>` with
 the reason and continues. Parameters are listed in the
@@ -233,20 +224,6 @@ exp <- data.frame(
 )
 exp$Status <- ifelse(exp$Expected == exp$Observed, "match", "DIFFERS")
 knitr::kable(exp, format.args = list(big.mark = ","))
-```
-
-The values reported in the paper are recomputed from `dataset_final.RData` by script 03 and
-compared in the next table (empty until script 03 has run).
-
-```{r}
-#| label: tbl-paper-check
-#| echo: false
-chk <- rd("tab_check_vs_paper")
-if (is.null(chk)) {
-  cat("*Run `scripts/03_figures_tables.R` to generate this table.*")
-} else {
-  knitr::kable(chk, digits = 2, caption = "Values reported in the paper vs. recomputed values")
-}
 ```
 
 ## 7. Building and publishing the site

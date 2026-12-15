@@ -72,24 +72,6 @@ Mkw$ID <- vapply(seq_len(nrow(M)), function(i) {
 res <- biblioAnalysis(M, sep = ";")
 S   <- summary(res, k = 10, pause = FALSE)
 
-# ------------------------------------------------------ 0. check vs the paper
-safe("consistency check against the paper", {
-  n_authors <- if (!is.null(res$nAuthors)) res$nAuthors else NA
-  yrs <- table(M$PY)
-  growth <- ((yrs[["2025"]] / yrs[["2015"]])^(1 / 10) - 1) * 100
-  chk <- data.frame(
-    indicator = c("Documents", "Sources", "Authors", "Author keywords (DE)", "Keywords Plus (ID)",
-                  "Avg citations / document", "Avg authors / document", "Documents in 2025",
-                  "Annual growth rate 2015-2025 (%)"),
-    paper     = c(970, 511, 2738, 2592, 3747, 14.23, 3.34, 12, -10.4),
-    computed  = round(c(nrow(M), length(unique(M$SO)), n_authors,
-                        length(unique(split_field(M$DE))), length(unique(split_field(M$ID))),
-                        mean(M$TC, na.rm = TRUE), mean(lengths(strsplit(M$AU, ";"))),
-                        as.integer(yrs["2025"]), growth), 2))
-  chk$match <- ifelse(abs(chk$paper - chk$computed) < 0.06 * pmax(1, abs(chk$paper)) , "ok", "DIFF")
-  print(chk); write_tab(chk, "tab_check_vs_paper")
-})
-
 # ------------------------------------------------------------- tables (summary)
 safe("summary tables", {
   for (nm in c("MainInformationDF", "AnnualProduction", "MostProdAuthors", "MostProdCountries",

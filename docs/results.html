@@ -61,26 +61,7 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-/* CSS for citations */
-div.csl-bib-body { }
-div.csl-entry {
-  clear: both;
-}
-.hanging-indent div.csl-entry {
-  margin-left:2em;
-  text-indent:-2em;
-}
-div.csl-left-margin {
-  min-width:2em;
-  float:left;
-}
-div.csl-right-inline {
-  margin-left:2em;
-  padding-left:1em;
-}
-div.csl-indent {
-  margin-left: 2em;
-}</style>
+</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -419,7 +400,7 @@ Figure&nbsp;2: Mean total citations per document, by publication year.
 </tr>
 </tbody>
 </table>
-<p>The most cited papers are foundational methodological works linking machine learning with mathematical and physical structure: Neural Ordinary Differential Equations <span class="citation" data-cites="chen2018">[@chen2018]</span>, Hamiltonian Neural Networks <span class="citation" data-cites="greydanus2019">[@greydanus2019]</span> and Physics-Informed Neural Networks <span class="citation" data-cites="raissi2019">[@raissi2019]</span>.</p>
+<p>The most cited papers are foundational methodological works linking machine learning with mathematical and physical structure: Neural Ordinary Differential Equations (Chen et al., 2018), Hamiltonian Neural Networks (Greydanus et al., 2019) and Physics-Informed Neural Networks (Raissi et al., 2019).</p>
 <table class="caption-top table">
 <caption>Most globally cited documents</caption>
 <colgroup>
@@ -1699,10 +1680,10 @@ Figure&nbsp;12: Temporal evolution of keywords (trend topics).
 <p><strong>RQ5: What has received substantial attention, and what appears less explored?</strong></p>
 <p>Combining the descriptive, citation-based and conceptual views, four methodological directions stand out as relevant to gravitational <em>N</em>-body dynamics:</p>
 <ol type="1">
-<li><strong>Hamiltonian and Lagrangian neural approaches</strong> encode the mathematical structure of mechanical systems in the model, which matters for conserving physical quantities over long trajectories <span class="citation" data-cites="greydanus2019 cranmer2020">[@greydanus2019; @cranmer2020]</span>.</li>
-<li><strong>Physics-informed learning</strong> introduces governing equations and physical constraints through the training objective <span class="citation" data-cites="raissi2019 karniadakis2021">[@raissi2019; @karniadakis2021]</span>.</li>
-<li><strong>Graph-based and relational architectures</strong> represent interacting entities and their relationships directly, a natural fit for systems where pairwise interactions determine the dynamics <span class="citation" data-cites="battaglia2016 sanchezgonzalez2019">[@battaglia2016; @sanchezgonzalez2019]</span>.</li>
-<li><strong>Neural ODEs</strong> connect learned dynamics with numerical integration and continuous-time modelling, so the choice of model and of integrator are linked <span class="citation" data-cites="chen2018">[@chen2018]</span>.</li>
+<li><strong>Hamiltonian and Lagrangian neural approaches</strong> encode the mathematical structure of mechanical systems in the model, which matters for conserving physical quantities over long trajectories (Greydanus et al., 2019; Cranmer et al., 2020).</li>
+<li><strong>Physics-informed learning</strong> introduces governing equations and physical constraints through the training objective (Raissi et al., 2019; Karniadakis et al., 2021).</li>
+<li><strong>Graph-based and relational architectures</strong> represent interacting entities and their relationships directly, a natural fit for systems where pairwise interactions determine the dynamics (Battaglia et al., 2016; Sanchez-Gonzalez et al., 2019).</li>
+<li><strong>Neural ODEs</strong> connect learned dynamics with numerical integration and continuous-time modelling, so the choice of model and of integrator are linked (Chen et al., 2018).</li>
 </ol>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1718,9 +1699,6 @@ Figure&nbsp;12: Temporal evolution of keywords (trend topics).
 </div>
 </div>
 <p>The selection of publications and sources for that stage should therefore prioritise work that explicitly addresses <strong>physical dynamical systems, interacting particle models and structure-aware neural approaches</strong>, rather than relying only on global citation rankings or keyword frequencies.</p>
-<div id="refs" role="list">
-
-</div>
 
 
 <!-- -->
@@ -2340,8 +2318,8 @@ Figure&nbsp;12: Temporal evolution of keywords (trend topics).
 <span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>The most cited papers are foundational methodological works linking machine learning with</span>
 <span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>mathematical and physical structure: Neural Ordinary Differential Equations</span>
-<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">@chen2018</span><span class="co">]</span>, Hamiltonian Neural Networks <span class="co">[</span><span class="ot">@greydanus2019</span><span class="co">]</span> and Physics-Informed Neural Networks</span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">@raissi2019</span><span class="co">]</span>.</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>(Chen et al., 2018), Hamiltonian Neural Networks (Greydanus et al., 2019) and Physics-Informed Neural Networks</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>(Raissi et al., 2019).</span>
 <span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
@@ -2572,14 +2550,14 @@ Figure&nbsp;12: Temporal evolution of keywords (trend topics).
 <span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Hamiltonian and Lagrangian neural approaches** encode the mathematical structure of</span>
 <span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a>   mechanical systems in the model, which matters for conserving physical quantities over long</span>
-<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>   trajectories <span class="co">[</span><span class="ot">@greydanus2019; @cranmer2020</span><span class="co">]</span>.</span>
+<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>   trajectories (Greydanus et al., 2019; Cranmer et al., 2020).</span>
 <span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Physics-informed learning** introduces governing equations and physical constraints</span>
-<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a>   through the training objective <span class="co">[</span><span class="ot">@raissi2019; @karniadakis2021</span><span class="co">]</span>.</span>
+<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a>   through the training objective (Raissi et al., 2019; Karniadakis et al., 2021).</span>
 <span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Graph-based and relational architectures** represent interacting entities and their</span>
 <span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a>   relationships directly, a natural fit for systems where pairwise interactions determine the</span>
-<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>   dynamics <span class="co">[</span><span class="ot">@battaglia2016; @sanchezgonzalez2019</span><span class="co">]</span>.</span>
+<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>   dynamics (Battaglia et al., 2016; Sanchez-Gonzalez et al., 2019).</span>
 <span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Neural ODEs** connect learned dynamics with numerical integration and continuous-time</span>
-<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a>   modelling, so the choice of model and of integrator are linked <span class="co">[</span><span class="ot">@chen2018</span><span class="co">]</span>.</span>
+<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a>   modelling, so the choice of model and of integrator are linked (Chen et al., 2018).</span>
 <span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
 <span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a><span class="fu">## What the evidence does and does not show</span></span>
@@ -2597,9 +2575,6 @@ Figure&nbsp;12: Temporal evolution of keywords (trend topics).
 <span id="cb1-368"><a href="#cb1-368" aria-hidden="true" tabindex="-1"></a>explicitly addresses **physical dynamical systems, interacting particle models and</span>
 <span id="cb1-369"><a href="#cb1-369" aria-hidden="true" tabindex="-1"></a>structure-aware neural approaches**, rather than relying only on global citation rankings or</span>
 <span id="cb1-370"><a href="#cb1-370" aria-hidden="true" tabindex="-1"></a>keyword frequencies.</span>
-<span id="cb1-371"><a href="#cb1-371" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-372"><a href="#cb1-372" aria-hidden="true" tabindex="-1"></a>::: {#refs}</span>
-<span id="cb1-373"><a href="#cb1-373" aria-hidden="true" tabindex="-1"></a>:::</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
