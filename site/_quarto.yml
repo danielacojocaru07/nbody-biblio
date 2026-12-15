@@ -1,0 +1,28 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Bibliometric Investigation"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: methodology.qmd
+        text: Methodology & PRISMA
+      - href: results.qmd
+        text: Main Findings
+      - href: scripts.qmd
+        text: Reproducible Scripts
+    right:
+      - icon: github
+        href: https://github.com/<your-username>/<your-repo-name>
+        aria-label: GitHub Repository
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true

@@ -1,0 +1,554 @@
+---
+title: "Methodology & PRISMA"
+subtitle: "Search strategy, queries, corpus construction and data preparation"
+---
+
+```{r}
+#| label: setup
+#| include: false
+read_csv_utf8 <- function(p) read.csv(p, stringsAsFactors = FALSE, encoding = "UTF-8",
+                                      na.strings = c("", "NA"))
+raw <- read_csv_utf8("../data/raw/dataset_raw.csv")
+df  <- read_csv_utf8("../data/processed/dataset_final.csv")
+n_raw   <- nrow(raw)
+n_final <- nrow(df)
+```
+
+This page describes how the corpus was built, from the search design to the final set of
+documents. Research questions and boundaries are on the [Scope](scope.qmd) page; the code that
+implements each step is documented on the [Reproducibility](reproducibility.qmd) page.
+
+## 1. Search design
+
+The topic sits between machine learning, computational physics, numerical analysis, celestial
+mechanics and geometric deep learning, so a single-discipline keyword set would miss relevant
+work. The search was organised around three conceptual dimensions:
+
+| Dimension | Content | Example terms |
+|---|---|---|
+| **A**: physical priors and structure-preserving methods | Physics-informed learning, Hamiltonian/Lagrangian networks, symplectic models, neural ODEs, physical inductive bias | *physics-informed neural network*, *Hamiltonian neural network*, *neural ODE*, *symplectic neural* |
+| **G**: relational and graph-based models | Models that represent interacting entities | *graph neural network*, *interaction network*, *message passing* |
+| **S**: dynamical and *N*-body systems | The physical and mathematical context | *N-body*, *three-body*, *Hamiltonian system*, *particle dynamics*, *mechanical system* |
+
+Two complementary queries were built from these dimensions:
+
+- **Query 1** combines the dimensions: (A AND S) OR (G AND S) OR (M AND NB), where **M** is a
+  generic machine-learning block and **NB** is the *N*-body block. It targets work that
+  explicitly addresses interacting-particle dynamics.
+- **Query 2** is a method-terms branch (B1 OR (B2 AND P)). It was added to recover foundational
+  methodological papers (Hamiltonian, Lagrangian and symplectic networks, neural ODEs) that do
+  not mention *N*-body systems in their title or abstract.
+
+### Keyword matrix
+
+| | **A: Physical prior** | **G: Relational model** | **S: System** |
+|---|---|---|---|
+| **Core terms** | physics-informed neural network; Hamiltonian neural network; Lagrangian neural network; neural ODE | graph neural network; interaction network | N-body; three-body |
+| **Synonyms** | PINN; physics-informed machine learning; symplectic neural network; structure-preserving neural network | graph network; message passing | N body; many-particle |
+| **Broader** | physics-guided ML; inductive bias; geometric deep learning | relational inductive bias; equivariant networks | Hamiltonian system; dynamical system |
+| **Narrower** | Hamiltonian graph network; port-Hamiltonian NN; symplectic recurrent NN; SympNet | Hamiltonian graph neural network; E(n)-equivariant GNN | gravitational N-body; restricted three-body problem |
+| **Related** | energy conservation; conservation laws; variational integrator; ODE integrator | permutation equivariance | particle dynamics; celestial mechanics |
+
+### Boundaries applied in the queries
+
+- **Period:** 2015–2024 in the query filters. A small number of records carry publication year
+  2025 (see [data preparation](#data-preparation)).
+- **Document types:** journal articles, conference papers and reviews
+  (Scopus `ar`/`cp`/`re`; WoS *Article*, *Review*, *Proceedings Paper*; OpenAlex `article`,
+  `review`).
+- **Preprints (documented deviation):** OpenAlex queries also include `preprint`, because key
+  literature (e.g. Hamiltonian Neural Networks, Symplectic ODE-Net) circulates primarily as arXiv
+  records, which Scopus and WoS do not index.
+- **Language:** no language filter.
+- **Exclusion block X:** removes records from out-of-scope fields (cosmology, atomistic and
+  materials modelling, marketing, particle physics). It was added after a visual check of the
+  first results in each database.
+
+### Why these databases
+
+**Scopus** and **Web of Science** are the core bibliographic sources for computer science and
+physics, with curated journal and conference coverage and structured citation data.
+**OpenAlex** is open and reproducible and extends coverage to preprints, which matters in a
+field where influential methodological work often appears on arXiv before, or instead of, formal
+publication.
+
+## 2. Queries {#queries}
+
+The searches were run in **November 2026**. The same two logical queries were translated to each
+database's syntax. In the generic form below, *X* denotes the exclusion block.
+
+**Generic form**
+
+```text
+Query 1:  ((A AND S) OR (G AND S) OR (M AND NB))  NOT X
+Query 2:  (B1 OR (B2 AND P))                      NOT X
+
+A  = "physics-informed neural network" OR "Hamiltonian neural network" OR "Lagrangian neural network"
+     OR "neural ordinary differential equation" OR "neural ODE" OR "physics-informed machine learning"
+     OR "symplectic neural" OR "physical inductive bias" OR "structure-preserving neural"
+G  = "graph neural network" OR "graph network" OR "interaction network" OR "message passing"
+S  = "N-body" OR "n body" OR "three-body" OR "Hamiltonian system" OR "particle dynamics" OR "mechanical system"
+M  = "neural network" OR "deep learning" OR "machine learning"
+NB = "N-body" OR "n body" OR "three-body"
+B1 = "Hamiltonian neural network" OR "Lagrangian neural network" OR "symplectic neural network"
+     OR "symplectic recurrent" OR "Hamiltonian graph" OR "symplectic ODE" OR "Hamiltonian generative"
+B2 = "neural ordinary differential equation" OR "neural ODE"
+P  = "inductive bias" OR "Hamiltonian" OR "symplectic" OR "energy conservation"
+     OR "physics-informed" OR "N-body"
+X  = cosmology OR cosmological OR interatomic OR "force field" OR atomistic OR galaxy OR galaxies
+     OR "dark matter" OR "potential energy surface" OR crystal OR molecular OR marketing OR quark
+```
+
+**Database-specific strings** (copy-paste exact):
+
+::: {.panel-tabset}
+
+### Scopus
+
+*Searched in the Scopus "Advanced search" box, field `TITLE-ABS-KEY` (title, abstract, author
+keywords and index keywords). Wildcards (`cosmolog*`, `galax*`) are used in the exclusion block.*
+
+**Scopus Q1**
+
+```text
+TITLE-ABS-KEY(
+  (
+    ( ("physics-informed neural network" OR "Hamiltonian neural network" OR "Lagrangian neural network"
+       OR "neural ordinary differential equation" OR "neural ODE" OR "physics-informed machine learning"
+       OR "symplectic neural" OR "physical inductive bias" OR "structure-preserving neural")
+      AND
+      ("N-body" OR "n body" OR "three-body" OR "Hamiltonian system" OR "particle dynamics" OR "mechanical system") )
+    OR
+    ( ("graph neural network" OR "graph network" OR "interaction network" OR "message passing")
+      AND
+      ("N-body" OR "n body" OR "three-body" OR "Hamiltonian system" OR "particle dynamics" OR "mechanical system") )
+    OR
+    ( ("neural network" OR "deep learning" OR "machine learning")
+      AND
+      ("N-body" OR "n body" OR "three-body") )
+  )
+)
+AND NOT TITLE-ABS-KEY(cosmolog* OR interatomic OR "force field" OR atomistic OR galax* OR "dark matter"
+                      OR "potential energy surface" OR crystal OR molecular OR marketing OR quark)
+AND PUBYEAR > 2014 AND PUBYEAR < 2025
+AND ( LIMIT-TO(DOCTYPE, "ar") OR LIMIT-TO(DOCTYPE, "cp") OR LIMIT-TO(DOCTYPE, "re") )
+```
+
+**Scopus Q2**
+
+```text
+TITLE-ABS-KEY(
+  ( "Hamiltonian neural network" OR "Lagrangian neural network" OR "symplectic neural network"
+    OR "symplectic recurrent" OR "Hamiltonian graph" OR "symplectic ODE" OR "Hamiltonian generative" )
+  OR
+  ( ("neural ordinary differential equation" OR "neural ODE")
+    AND
+    ("inductive bias" OR "Hamiltonian" OR "symplectic" OR "energy conservation" OR "physics-informed" OR "N-body") )
+)
+AND NOT TITLE-ABS-KEY(cosmolog* OR interatomic OR "force field" OR atomistic OR galax* OR "dark matter"
+                      OR "potential energy surface" OR crystal OR molecular OR marketing OR quark)
+AND PUBYEAR > 2014 AND PUBYEAR < 2025
+AND ( LIMIT-TO(DOCTYPE, "ar") OR LIMIT-TO(DOCTYPE, "cp") OR LIMIT-TO(DOCTYPE, "re") )
+```
+
+### Web of Science
+
+*Searched in the Web of Science Core Collection, field `TS` (topic: title, abstract, author
+keywords and Keywords Plus).*
+
+**WoS Q1**
+
+```text
+TS=(
+  (
+    ( ("physics-informed neural network" OR "Hamiltonian neural network" OR "Lagrangian neural network"
+       OR "neural ordinary differential equation" OR "neural ODE" OR "physics-informed machine learning"
+       OR "symplectic neural" OR "physical inductive bias" OR "structure-preserving neural")
+      AND
+      ("N-body" OR "n body" OR "three-body" OR "Hamiltonian system" OR "particle dynamics" OR "mechanical system") )
+    OR
+    ( ("graph neural network" OR "graph network" OR "interaction network" OR "message passing")
+      AND
+      ("N-body" OR "n body" OR "three-body" OR "Hamiltonian system" OR "particle dynamics" OR "mechanical system") )
+    OR
+    ( ("neural network" OR "deep learning" OR "machine learning")
+      AND
+      ("N-body" OR "n body" OR "three-body") )
+  )
+)
+NOT TS=(cosmolog* OR interatomic OR "force field" OR atomistic OR galax* OR "dark matter"
+        OR "potential energy surface" OR crystal OR molecular OR marketing OR quark)
+AND PY=(2015-2024)
+AND DT=(Article OR Review OR "Proceedings Paper")
+```
+
+**WoS Q2**
+
+```text
+TS=(
+  ( "Hamiltonian neural network" OR "Lagrangian neural network" OR "symplectic neural network"
+    OR "symplectic recurrent" OR "Hamiltonian graph" OR "symplectic ODE" OR "Hamiltonian generative" )
+  OR
+  ( ("neural ordinary differential equation" OR "neural ODE")
+    AND
+    ("inductive bias" OR "Hamiltonian" OR "symplectic" OR "energy conservation" OR "physics-informed" OR "N-body") )
+)
+NOT TS=(cosmolog* OR interatomic OR "force field" OR atomistic OR galax* OR "dark matter"
+        OR "potential energy surface" OR crystal OR molecular OR marketing OR quark)
+AND PY=(2015-2024)
+AND DT=(Article OR Review OR "Proceedings Paper")
+```
+
+### OpenAlex
+
+*Queried through the OpenAlex API (`https://api.openalex.org/works`). The search string goes in
+`title_and_abstract.search`; the other filters are separate. The exclusion block lists the full
+words instead of wildcards. The query string and date are stored inside each exported JSON
+file.*
+
+<!-- TODO(Daniela): OpenAlex_Q2.json stores the query and date but no "filter" field (Q1 does).
+     Confirm that Q2 was also run with publication_year:2015-2024,type:article|review|preprint,
+     as printed below. -->
+
+**OpenAlex Q1**
+
+```text
+https://api.openalex.org/works?filter=
+title_and_abstract.search:(
+  (
+    ( ("physics-informed neural network" OR "Hamiltonian neural network" OR "Lagrangian neural network"
+       OR "neural ordinary differential equation" OR "neural ODE" OR "physics-informed machine learning"
+       OR "symplectic neural" OR "physical inductive bias" OR "structure-preserving neural")
+      AND
+      ("N-body" OR "n body" OR "three-body" OR "Hamiltonian system" OR "particle dynamics" OR "mechanical system") )
+    OR
+    ( ("graph neural network" OR "graph network" OR "interaction network" OR "message passing")
+      AND
+      ("N-body" OR "n body" OR "three-body" OR "Hamiltonian system" OR "particle dynamics" OR "mechanical system") )
+    OR
+    ( ("neural network" OR "deep learning" OR "machine learning")
+      AND
+      ("N-body" OR "n body" OR "three-body") )
+  )
+  NOT (cosmology OR cosmological OR interatomic OR "force field" OR atomistic OR galaxy OR galaxies
+       OR "dark matter" OR "potential energy surface" OR crystal OR molecular OR marketing OR quark)
+),
+publication_year:2015-2024,
+type:article|review|preprint
+```
+
+**OpenAlex Q2**
+
+```text
+https://api.openalex.org/works?filter=
+title_and_abstract.search:(
+  (
+    "Hamiltonian neural network" OR "Lagrangian neural network" OR "symplectic neural network"
+    OR "symplectic recurrent" OR "Hamiltonian graph" OR "symplectic ODE" OR "Hamiltonian generative"
+    OR ( ("neural ordinary differential equation" OR "neural ODE")
+         AND ("inductive bias" OR "Hamiltonian" OR "symplectic" OR "energy conservation"
+              OR "physics-informed" OR "N-body") )
+  )
+  NOT (cosmology OR cosmological OR interatomic OR "force field" OR atomistic OR galaxy OR galaxies
+       OR "dark matter" OR "potential energy surface" OR crystal OR molecular OR marketing OR quark)
+),
+publication_year:2015-2024,
+type:article|review|preprint
+```
+
+:::
+
+### Differences between the three translations
+
+| | Scopus | Web of Science | OpenAlex |
+|---|---|---|---|
+| Searched fields | Title, abstract, author and index keywords (`TITLE-ABS-KEY`) | Topic (`TS`): title, abstract, author keywords, Keywords Plus | Title and abstract (`title_and_abstract.search`) |
+| Years | `PUBYEAR > 2014 AND < 2025` | `PY=(2015-2024)` | `publication_year:2015-2024` |
+| Document types | `ar`, `cp`, `re` | Article, Review, Proceedings Paper | `article`, `review`, `preprint` |
+| Exclusion terms | with wildcards (`cosmolog*`, `galax*`) | with wildcards (`cosmolog*`, `galax*`) | full words (`cosmology`, `cosmological`, `galaxy`, `galaxies`) |
+| Preprints | not indexed | not indexed | included |
+
+These differences mean the three result sets are *comparable in intent*, not identical in
+scope. Scopus and WoS also match terms in keyword fields (Scopus: author and index keywords;
+WoS: author keywords and Keywords Plus), whereas the OpenAlex search covers only the title and
+abstract.
+
+### Reference values from the databases
+
+Number of raw hits returned by each query (before any merging), as they appear in the exported
+files in `data/raw/`:
+
+| Database | Query 1 | Query 2 | Q1 + Q2 |
+|---|---:|---:|---:|
+| Scopus | 249 | 501 | 750 |
+| Web of Science | 168 | 275 | 443 |
+| OpenAlex | 234 | 426 | 660 |
+| **Total** | **651** | **1,202** | **1,853** |
+
+These are the values a re-run should be compared against. Database content changes over time
+(new records, corrected metadata, changed citation counts), so a later re-run will not return
+exactly the same numbers; the exports in `data/raw/` are the frozen reference.
+
+### Search iteration log
+
+The final strings were reached by broad-to-narrow iteration in each database. Counts are raw
+hits for 2015–2024 as logged at search time; they document the reasoning and are not recomputed
+by the scripts.
+
+| Iteration | Scopus | WoS | OpenAlex | Decision |
+|---|---:|---:|---:|---|
+| A alone | 16,266 | 8,235 | 3,391 | Too broad (PINNs for PDEs dominate) |
+| S (system terms) alone | 135,900 | 71,962 | 132,445 | Far too broad |
+| A AND S | 164 | 45 | 184 | Manageable |
+| M AND NB | 610 | 476 | 284 | Manageable |
+| Union (A AND S) OR (G AND S) OR (M AND NB) | 900 | 593 | 465 | Union of the above |
+| Union with exclusion block X | 561 | 311 | 258 | Still noisy: *conservation law* matched PDE-only PINNs and *Newtonian* matched non-Newtonian fluids, so both terms were removed |
+| Restricted to articles, proceedings, reviews | 249 | 168 | 173 | Document-type filter |
+| Adding preprints | n/a | n/a | 234 | OpenAlex only |
+| **Query 1 (final)** | **249** | **168** | **234** | Final strings above |
+| **Query 2 (final)** | **501** | **275** | **426** | Added to recover foundational method papers |
+
+A visual check of the first results in each database revealed other fields (atomistic
+potentials, cosmology emulators, jet physics, a marketing review), which led to the exclusion
+block X.
+
+## 3. Corpus construction and PRISMA {#prisma}
+
+The flow follows the PRISMA 2020 structure for the *identification* and *screening* phases.
+**No title/abstract relevance screening was performed**: the corpus is deliberately broad, and
+its off-topic portion (mostly graph theory) is handled analytically rather than by exclusion
+(see [Data quality](#quality)).
+
+```{mermaid}
+%%| fig-cap: "PRISMA-style flow of records. Raw counts are Q1 + Q2 hits per database."
+flowchart TD
+    subgraph ID["Identification"]
+        S["Scopus<br/>n = 750"]
+        W["Web of Science<br/>n = 443"]
+        O["OpenAlex<br/>n = 660"]
+    end
+    S --> T["Records identified<br/>n = 1,853"]
+    W --> T
+    O --> T
+    T --> D["Duplicates removed (DOI / title)<br/>n = 883"]
+    D --> U["Unique records<br/>n = 970"]
+    U --> SC["Title/abstract screening<br/>not performed (n excluded = 0)"]
+    SC --> I["Records analysed<br/>n = 970"]
+```
+
+```{r}
+#| label: tbl-prisma
+#| echo: false
+#| tbl-cap: "Records at each stage, computed from the data files"
+raw_by_db   <- table(raw$Source_Database)
+final_by_db <- table(df$Source_Database)
+dbs <- c("Scopus", "Web of Science", "OpenAlex")
+tab <- data.frame(
+  Database          = dbs,
+  Identified        = as.integer(raw_by_db[dbs]),
+  `Retained after de-duplication` = as.integer(final_by_db[dbs]),
+  check.names = FALSE
+)
+tab$`Removed as duplicates` <- tab$Identified - tab$`Retained after de-duplication`
+tab <- rbind(tab, data.frame(Database = "Total",
+                             Identified = sum(tab$Identified),
+                             `Retained after de-duplication` = sum(tab$`Retained after de-duplication`),
+                             `Removed as duplicates` = sum(tab$`Removed as duplicates`),
+                             check.names = FALSE))
+knitr::kable(tab, format.args = list(big.mark = ","))
+```
+
+::: {.callout-note}
+## How to read the "retained" column
+Records are kept from the **highest-priority database in which they appear** (Web of Science,
+then Scopus, then OpenAlex), so the column shows which source the surviving record came from,
+not how many databases index it. The removed count also includes records returned by both Q1 and
+Q2 of the same database, because the raw counts are the plain sum of the two queries.
+:::
+
+### De-duplication {#dedup}
+
+Implemented in `scripts/01_prepare_dataset.R` (function `deduplicate_records()`):
+
+1. **Ordering.** Records are sorted by database priority (WoS → Scopus → OpenAlex), then by
+   publication year, so the first occurrence is always the one kept.
+2. **Stage 1: exact DOI.** DOIs are lower-cased and stripped of the `doi.org` prefix; a record
+   whose normalised DOI was already seen is dropped. Records without a DOI always pass.
+3. **Stage 2: title.** Titles are lower-cased, stripped of punctuation and whitespace-normalised.
+   A record is dropped if its normalised title is identical to a kept one, or if it is a
+   near-duplicate: both titles have at least 25 characters, differ in length by at most 20
+   characters, have a token Jaccard similarity ≥ 0.85 (tokens longer than 2 characters), **and**
+   a character-sequence similarity ≥ 0.90 (an R re-implementation of Python's
+   `difflib.SequenceMatcher` ratio).
+
+### PRISMA 2020 checklist mapping
+
+Only the items that apply to a bibliometric (not a clinical) review are mapped.
+
+| PRISMA 2020 item | Where it is addressed |
+|---|---|
+| 1 Title | [Home](index.qmd) |
+| 3 Rationale, 4 Objectives | [Scope](scope.qmd) |
+| 5 Eligibility criteria | [Boundaries](#boundaries-applied-in-the-queries) and [Queries](#queries) |
+| 6 Information sources | [Why these databases](#why-these-databases), search date in [Queries](#queries) |
+| 7 Search strategy | [Queries](#queries), [iteration log](#search-iteration-log) |
+| 8 Selection process | [PRISMA flow](#prisma) (no screening performed) |
+| 9 Data collection process | [Data preparation](#data-preparation) |
+| 10 Data items | [Field harmonisation](#field-harmonisation) |
+| 16 Study selection (flow) | [PRISMA flow](#prisma), [de-duplication](#dedup) |
+| 20–23 Results and discussion of limitations | [Main findings](results.qmd), [Data quality](#quality) |
+| 24–27 Registration, support, availability | [Reproducibility](reproducibility.qmd), repository |
+
+## 4. Data preparation {#data-preparation}
+
+### Merging and field harmonisation {#field-harmonisation}
+
+`scripts/01_prepare_dataset.R` first merges Q1 and Q2 per database (`Scopus_merged.csv`,
+`WoS_merged.txt`, `OpenAlex_merged.json`), then maps the three native schemas to one
+21-column schema and writes `data/raw/dataset_raw.csv`.
+
+| Unified field | Scopus | Web of Science | OpenAlex |
+|---|---|---|---|
+| Title | `Title` | `TI` | `title` |
+| Authors | `Authors` | `AU` | `authorships[].author.display_name` |
+| Year | `Year` | `PY` | `publication_year` |
+| DOI | `DOI` | `DI` | `doi` |
+| Cited_by_Count | `Cited by` | `TC` | `cited_by_count` |
+| Document_Type | `Document Type` | `DT` | `type` |
+| Record_ID | `EID` | `UT` | `id` |
+| Source_Title | `Source title` | `SO` | `primary_location.source.display_name` |
+| Keywords | `Author Keywords` | `DE` | `keywords[].display_name` |
+| Keywords_Plus | `Index Keywords` | `ID` | not available |
+| Affiliations | `Affiliations` | `C1` | `raw_affiliation_strings` |
+| Corresponding_Author | `Correspondence Address` | `RP` | authorships flagged `is_corresponding` |
+| Abstract | `Abstract` | `AB` | not exported |
+| Cited_References | `References` | `CR` | not exported |
+| Subject_Categories | `Subject Area` | `WC` | not available |
+
+The remaining fields (full author names, publisher, ISSN, open-access status, language) are
+mapped in the same way; see the script for the complete list. For WoS, ISSN combines the `SN`
+and `EI` fields.
+
+### From CSV to a `bibliometrix` object
+
+`scripts/02_run_analysis.R` converts `dataset_final.csv` into the data frame `M` expected by
+`bibliometrix`, using WoS field tags:
+
+- **Authors:** OpenAlex "First Last" names are converted to `LAST F` form; Scopus and WoS names
+  are reduced to upper-case initials-style form, so the same person has the same label across
+  sources. This is an approximation: different people sharing a surname and initial are merged,
+  and one person listed under different spellings is split.
+- **Document types:** labels are normalised to `ARTICLE`, `REVIEW`, `PREPRINT` or
+  `CONFERENCE PAPER`.
+- **Keywords:** author keywords (`DE`) and Keywords Plus (`ID`) are upper-cased and
+  de-duplicated within each record.
+- **Text fields** (title, source, abstract, references, affiliations, DOI) are upper-cased with
+  empty strings set to missing.
+- **OpenAlex affiliations** are set to missing, because they are not in the format
+  `bibliometrix` expects for institution and country extraction.
+- **Reference count** `NR` is computed from the number of `;`-separated cited references.
+- **Eligibility for analysis:** records without author, title or year are dropped.
+- **Short reference** `SR` is generated with `metaTagExtraction()`, and the object is saved as
+  `dataset_final.RData` with `DB = "ISI"`.
+
+<!-- TODO(Daniela): scripts/02_run_analysis.R recodes the 12 records with Year 2025 to 2024, but
+     the paper reports 12 documents in 2025, a peak of 227 in 2024 and a growth rate of -10.4%.
+     Run scripts/03_figures_tables.R: its first table (tab_check_vs_paper.csv) shows how many
+     documents M has in 2025.
+       - 12 in 2025: the paper was built without the recode. Remove the recode lines from
+         02_run_analysis.R, delete this comment.
+       - 0 in 2025: dataset_final.RData was built with the recode. Rebuild it without the recode
+         (or change the paper), then document the decision here. -->
+
+### Publication years outside the window
+
+The queries filter on 2015–2024, but a few records carry publication year 2025, typically early-
+access articles later assigned to a 2025 volume year. They are part of the corpus, which is
+why the paper describes the period as 2015–2025 and treats 2025 as an incomplete year.
+
+### Analysis parameters {#analysis-parameters}
+
+`scripts/03_figures_tables.R` fixes the random seed (`set.seed(2026)`), because network layouts
+and clustering are stochastic, and sets these parameters:
+
+| Analysis | Function | Main parameters |
+|---|---|---|
+| Keyword field | merged author keywords + Keywords Plus | duplicates removed within each record |
+| Co-citation network | `biblioNetwork` + `networkPlot` | 50 nodes, Fruchterman–Reingold layout |
+| Keyword co-occurrence network | `biblioNetwork` + `networkPlot` | 60 nodes, association normalisation |
+| Thematic map | `thematicMap` | 250 terms, minimum frequency 5, no stemming, Louvain clustering |
+| Factorial analysis | `conceptualStructure` | MCA, minimum degree 5, automatic number of clusters (max 5) |
+| Trend topics | `fieldByYear` | 2015–2025, minimum frequency 5, 3 items per year |
+| Source impact | `Hindex` | 50 most productive sources, top 10 by h-index shown |
+
+<!-- TODO(Daniela): keep this table identical to the parameters in scripts/03_figures_tables.R,
+     and adjust both if your Biblioshiny settings were different. -->
+
+## 5. Data quality assessment {#quality}
+
+Before interpreting any indicator, field completeness was assessed for the 970 records.
+Document type, publication year and citation count are available for every record; the other
+fields are incomplete.
+
+```{r}
+#| label: tbl-missing
+#| echo: false
+#| tbl-cap: "Missing values by field (% of records)"
+fields <- c("DOI", "Abstract", "Keywords", "Keywords_Plus", "Affiliations",
+            "Corresponding_Author", "Cited_References", "Subject_Categories")
+pct_missing <- function(d) sapply(fields, function(f) round(100 * mean(is.na(d[[f]])), 2))
+miss <- data.frame(
+  Field = fields,
+  `All records` = pct_missing(df),
+  check.names = FALSE
+)
+for (s in c("Web of Science", "Scopus", "OpenAlex")) {
+  miss[[s]] <- pct_missing(df[df$Source_Database == s, ])
+}
+rownames(miss) <- NULL
+knitr::kable(miss, digits = 2)
+```
+
+Two practical consequences follow.
+
+- **Missingness is largely structural, not random.** Fields such as abstracts, cited references
+  and Keywords Plus are missing mainly for the sources that do not export them. Co-citation
+  analysis, keyword analysis and subject classification therefore rest on subsets of the
+  corpus, and results from them describe the records that carry the field.
+- **Lexical ambiguity.** *Hamiltonian graph*, *Hamiltonian cycle* and *Hamiltonian system*
+  denote different concepts in graph theory and in classical mechanics. Because no relevance
+  screening was applied, graph-theoretic records are present and inflate the frequency of these
+  terms. A high-frequency keyword is therefore not, on its own, evidence of activity in physical
+  or computational dynamics, and the keyword and thematic analyses are interpreted with this in
+  mind.
+
+## 6. Analysis plan
+
+The analysis combines descriptive, relational and synthesis-oriented perspectives, organised by
+the research questions on the [Scope](scope.qmd) page.
+
+| Dimension | Research question | Indicators and methods |
+|---|---|---|
+| **Scientific production and development** | RQ1 | Annual production and growth rate, document types, citations per document and per publication cohort, authorship and collaboration indices |
+| **Sources and communities** | RQ2 | Source productivity and local impact (h-index), Bradford's law, authors, institutions, countries and international collaboration |
+| **Citation analysis and intellectual structure** | RQ2, RQ3 | Global and local citations, most locally cited references, co-citation network |
+| **Conceptual structure** | RQ4 | Keyword frequencies, keyword co-occurrence (co-word) network with centrality measures |
+| **Thematic mapping and factorial analysis** | RQ4 | Thematic map (centrality vs. density, Louvain clustering), Multiple Correspondence Analysis |
+| **Thematic evolution** | RQ4 | Trend topics: periods in which keywords become prominent |
+| **Integrated synthesis** | RQ5 | Cross-reading of the above to identify foundational publications, relevant venues and under-explored combinations of methods |
+
+Each dimension is implemented in `scripts/03_figures_tables.R` (parameters in
+[Analysis parameters](#analysis-parameters)); the resulting figures and tables are shown on the
+[Main findings](results.qmd) page.
+
+Bibliometric indicators alone cannot establish that a methodological combination has *not* been
+studied; any research gap flagged by this analysis has to be confirmed by reading the relevant
+publications.
+
+## 7. Software
+
+All processing is done in **R**. Data preparation uses `jsonlite` and `dplyr`; the bibliometric
+analysis uses `bibliometrix` (with `ggplot2` and `tidyr` for the figures); the site is built with
+**Quarto** and `knitr`. The three scripts are run in order (01 → 02 → 03). Exact versions and the
+locked environment are on the [Reproducibility](reproducibility.qmd) page, and the package
+versions used for the figures are saved in `site/tables/session_info.txt`.

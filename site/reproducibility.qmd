@@ -1,0 +1,314 @@
+---
+title: "Reproducibility"
+subtitle: "Environment, scripts, expected values and how to rebuild the site"
+---
+
+```{r}
+#| label: setup
+#| include: false
+read_csv_utf8 <- function(p) read.csv(p, stringsAsFactors = FALSE, encoding = "UTF-8",
+                                      na.strings = c("", "NA"))
+raw <- read_csv_utf8("../data/raw/dataset_raw.csv")
+df  <- read_csv_utf8("../data/processed/dataset_final.csv")
+rd <- function(name) {
+  f <- file.path("tables", paste0(name, ".csv"))
+  if (file.exists(f)) read.csv(f, check.names = FALSE, stringsAsFactors = FALSE) else NULL
+}
+```
+
+Every number, table and figure of this investigation can be regenerated from the raw database
+exports with three R scripts. This page documents the environment, each script step by step, the
+values a correct run must produce, and how the website is built from the results.
+
+## 1. Pipeline overview
+
+```{mermaid}
+%%| fig-cap: "From raw database exports to the published site."
+flowchart LR
+    R["data/raw/<br/>Scopus · WoS · OpenAlex<br/>Q1 + Q2 exports"] --> S1["01_prepare_dataset.R<br/>merge · harmonise · de-duplicate"]
+    S1 --> F["data/processed/<br/>dataset_final.csv"]
+    F --> S2["02_run_analysis.R<br/>bibliometrix object M"]
+    S2 --> RD["dataset_final.RData"]
+    RD --> S3["03_figures_tables.R<br/>figures · tables · checks"]
+    S3 --> O["site/figures/<br/>site/tables/"]
+    O --> Q["Quarto site<br/>(this website)"]
+```
+
+The scripts are independent of Biblioshiny and VOSviewer. The site itself does **not** recompute
+anything heavy: it reads the figures and tables written by script 03, so it renders quickly and
+identically on any machine.
+
+## 2. Repository layout
+
+```text
+.
+├─ README.md
+├─ renv.lock                      locked R package versions
+├─ .Rprofile                      activates renv
+├─ .github/workflows/publish.yml  builds and publishes the site
+├─ data/
+│  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv
+│  └─ processed/                  dataset_final.csv, dataset_final.RData
+├─ scripts/
+│  ├─ 01_prepare_dataset.R
+│  ├─ 02_run_analysis.R
+│  └─ 03_figures_tables.R
+└─ site/                          Quarto project
+   ├─ _quarto.yml
+   ├─ index.qmd · scope.qmd · methodology.qmd · results.qmd · reproducibility.qmd
+   ├─ references.bib
+   ├─ figures/                    written by script 03
+   └─ tables/                     written by script 03
+```
+
+## 3. Environment
+
+### Requirements
+
+| Component | Requirement |
+|---|---|
+| R | 4.3 or later |
+| Quarto | 1.4 or later (the site uses Mermaid diagrams and panel tabsets) |
+| R packages (data) | `jsonlite`, `dplyr` |
+| R packages (analysis) | `bibliometrix`, `ggplot2`, `tidyr` |
+| R packages (site) | `knitr`, `rmarkdown` |
+
+`bibliometrix` has many dependencies; on Linux, the system libraries for `curl`, `openssl` and
+`xml2` are needed before installing it.
+
+The exact package versions are pinned with **renv**. After running script 03, the versions used
+are also written to [`site/tables/session_info.txt`](tables/session_info.txt).
+
+### Restoring the environment
+
+From the repository root, in R:
+
+```r
+install.packages("renv")
+renv::restore()        # installs the versions listed in renv.lock
+```
+
+### Creating or updating the lockfile (maintainers)
+
+```r
+renv::init()           # first time only
+renv::snapshot()       # after installing or upgrading packages
+```
+
+## 4. Running the pipeline
+
+All scripts must be run **from the repository root**, in order:
+
+```bash
+Rscript scripts/01_prepare_dataset.R
+Rscript scripts/02_run_analysis.R
+Rscript scripts/03_figures_tables.R
+```
+
+Then render the website:
+
+```bash
+quarto render site
+```
+
+Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on
+~1,850 records. Scripts 01 and 02 print their key counts as messages; compare them with the
+[expected values](#expected-values) below.
+
+## 5. Script reference
+
+### `01_prepare_dataset.R` {#script-01}
+
+**Purpose.** Turn the six raw exports into one de-duplicated table of records.
+
+| | |
+|---|---|
+| **Input** | `data/raw/Scopus_Q1.csv`, `Scopus_Q2.csv`, `WoS_Q1.txt`, `WoS_Q2.txt`, `OpenAlex_Q1.json`, `OpenAlex_Q2.json` |
+| **Output** | `data/raw/Scopus_merged.csv`, `WoS_merged.txt`, `OpenAlex_merged.json`, `data/raw/dataset_raw.csv`, `data/processed/dataset_final.csv` |
+| **Packages** | `jsonlite`, `dplyr` |
+
+**Steps**
+
+1. **Merge Q1 and Q2 per database.** Scopus (CSV) and WoS (tab-delimited) files are read with all
+   columns as text and stacked; the OpenAlex JSON files are unwrapped from their `records` list
+   and concatenated. The three merged files are written next to the originals.
+2. **Harmonise the schemas.** The three native formats are mapped to one 21-column table
+   (`Source_Database`, `Title`, `Authors`, `Year`, `DOI`, `Cited_by_Count`, `Document_Type`,
+   `Record_ID`, `Author_Full_Names`, `Source_Title`, `Publisher`, `ISSN`, `Keywords`,
+   `Keywords_Plus`, `Affiliations`, `Corresponding_Author`, `Open_Access`, `Abstract`,
+   `Cited_References`, `Language`, `Subject_Categories`). The field mapping is in the
+   [Methodology](methodology.qmd#field-harmonisation). Fields a source does not provide are left
+   empty (for OpenAlex: keywords plus, abstract, references, subject categories). The result is
+   saved as `dataset_raw.csv`.
+3. **Print the raw counts** per database and in total.
+4. **De-duplicate** (`deduplicate_records()`): sort by database priority (WoS, Scopus, OpenAlex)
+   and year; drop repeated normalised DOIs; then drop records whose normalised title is identical
+   or a near-duplicate (token Jaccard ≥ 0.85 and sequence similarity ≥ 0.90, titles of at least
+   25 characters differing by at most 20). Details in
+   [Methodology](methodology.qmd#dedup). The surviving records are saved as `dataset_final.csv`.
+
+### `02_run_analysis.R` {#script-02}
+
+**Purpose.** Convert `dataset_final.csv` into the `bibliometrix` data frame `M`.
+
+| | |
+|---|---|
+| **Input** | `data/processed/dataset_final.csv` |
+| **Output** | `data/processed/dataset_final.RData` (object `M`) |
+| **Packages** | `bibliometrix` |
+
+**Steps**
+
+1. **Read the final CSV** (empty strings and `NA` become missing values).
+2. **Recode the publication year.** Records dated 2025 (early-access articles) are assigned to
+   2024, so the study period is 2015–2024. The script prints how many records were recoded; the
+   CSV keeps the original year.
+3. **Harmonise authors.** OpenAlex names ("First Last") become `LAST F`; Scopus and WoS names are
+   reduced to upper-case initials form, so one author has one label across databases.
+4. **Normalise document types** to `ARTICLE`, `REVIEW`, `PREPRINT` or `CONFERENCE PAPER`.
+5. **Build `M`** with WoS field tags (`AU`, `AF`, `TI`, `SO`, `PY`, `TC`, `DT`, `DE`, `ID`, `AB`,
+   `C1`, `RP`, `CR`, `LA`, `WC`, `PU`, `SN`, `OA`, `DI`, `UT`, `SOURCE_DB`). Text fields are
+   upper-cased; OpenAlex affiliations are set to missing; `NR` (number of references) is
+   computed; records without author, title or year are dropped.
+6. **Finish and save.** The short reference `SR` is generated with `metaTagExtraction()`, the
+   object is tagged `DB = "ISI"`, saved, and a `biblioAnalysis()` summary is printed.
+
+### `03_figures_tables.R` {#script-03}
+
+**Purpose.** Produce every figure and table shown on the [Main findings](results.qmd) page.
+
+| | |
+|---|---|
+| **Input** | `data/processed/dataset_final.RData` |
+| **Output** | `site/figures/*.png`, `site/tables/*.csv`, `site/tables/session_info.txt` |
+| **Packages** | `bibliometrix`, `dplyr`, `tidyr`, `ggplot2` |
+
+**Steps**
+
+1. **Derive fields.** Country and institution tags are extracted; author keywords and Keywords
+   Plus are merged into one keyword field.
+2. **Check against the paper.** Key corpus values are recomputed and compared with those
+   reported in the paper (`tab_check_vs_paper.csv`).
+3. **Summary tables** from `biblioAnalysis()`.
+4. **Figures and tables**, numbered as in the paper: annual production (Fig. 2), sources over time
+   (Fig. 3), source h-index (Fig. 4), country map (Fig. 5), most locally cited references
+   (Fig. 6), co-citation network (Fig. 7), keyword network (Fig. 8), thematic map (Fig. 9), MCA
+   (Fig. 10), trend topics (Fig. 11), plus document types and citations per year.
+5. **Record the environment** in `session_info.txt`.
+
+Each block runs independently: if one analysis fails, the script prints `[FAILED] <name>` with
+the reason and continues. Parameters are listed in the
+[Methodology](methodology.qmd#analysis-parameters), and the random seed is fixed
+(`set.seed(2026)`).
+
+## 6. Expected values {#expected-values}
+
+A correct run of scripts 01 and 02 reproduces the values below. The first table shows the
+**raw hits per query**, as they appear in the exports in `data/raw/`; the second compares the
+corpus counts with the data files in this repository when the site is built.
+
+| Database | Query 1 | Query 2 | Q1 + Q2 |
+|---|---:|---:|---:|
+| Scopus | 249 | 501 | 750 |
+| Web of Science | 168 | 275 | 443 |
+| OpenAlex | 234 | 426 | 660 |
+| **Total** | **651** | **1,202** | **1,853** |
+
+```{r}
+#| label: tbl-expected
+#| echo: false
+#| tbl-cap: "Expected corpus counts vs. counts computed from the data files"
+cnt <- function(d, s) sum(d$Source_Database == s)
+exp <- data.frame(
+  Quantity = c("Records identified (Scopus)", "Records identified (Web of Science)",
+               "Records identified (OpenAlex)", "Records identified (total)",
+               "Unique records after de-duplication", "Duplicates removed",
+               "Retained from Web of Science", "Retained from Scopus", "Retained from OpenAlex"),
+  Expected = c(750, 443, 660, 1853, 970, 883, 436, 324, 210),
+  Observed = c(cnt(raw, "Scopus"), cnt(raw, "Web of Science"), cnt(raw, "OpenAlex"), nrow(raw),
+               nrow(df), nrow(raw) - nrow(df),
+               cnt(df, "Web of Science"), cnt(df, "Scopus"), cnt(df, "OpenAlex"))
+)
+exp$Status <- ifelse(exp$Expected == exp$Observed, "match", "DIFFERS")
+knitr::kable(exp, format.args = list(big.mark = ","))
+```
+
+The values reported in the paper are recomputed from `dataset_final.RData` by script 03 and
+compared in the next table (empty until script 03 has run).
+
+```{r}
+#| label: tbl-paper-check
+#| echo: false
+chk <- rd("tab_check_vs_paper")
+if (is.null(chk)) {
+  cat("*Run `scripts/03_figures_tables.R` to generate this table.*")
+} else {
+  knitr::kable(chk, digits = 2, caption = "Values reported in the paper vs. recomputed values")
+}
+```
+
+## 7. Building and publishing the site
+
+The site is a Quarto website in `site/`. Its pages read the committed figures and tables, plus
+the CSV files in `data/`, so rendering does not require `bibliometrix`.
+
+```bash
+quarto render site        # builds site/_site/
+quarto preview site       # local preview with live reload
+```
+
+If R cannot find its packages while rendering, make sure the renv project is active
+(`renv::activate()` from the repository root) and run the command from the repository root.
+
+**Publishing to GitHub Pages.** Either publish from your machine:
+
+```bash
+quarto publish gh-pages site
+```
+
+or use the workflow in `.github/workflows/publish.yml`, which rebuilds and publishes the site on
+every push to `main`. In the repository settings, set **Pages → Source** to the `gh-pages`
+branch.
+
+## 8. Data availability and provenance {#data}
+
+| Source | How the data were obtained | Date |
+|---|---|---|
+| Scopus | Advanced search with the strings in [Methodology](methodology.qmd#queries), exported as CSV | November 2026 |
+| Web of Science | Core Collection search with the strings above, exported as tab-delimited text | November 2026 |
+| OpenAlex | API queries with the strings above; query text and date are stored in each JSON file | November 2026 |
+
+::: {.callout-warning}
+## Licensing of database exports
+Scopus and Web of Science exports are provided under the databases' licence terms, which may
+restrict public redistribution of full records. Before publishing the repository, check what your
+institution's licence allows. If redistribution is restricted, publish only identifiers (Scopus
+EID, WoS accession number, DOI) together with the queries, and let readers re-export the records.
+OpenAlex data are openly licensed (CC0).
+:::
+
+Database content changes over time (new records, corrected metadata, updated citation counts), so
+re-running the queries later will not return exactly the same records. The exports in `data/raw/`
+are the frozen reference for all results.
+
+## 9. Known limitations
+
+- **Author names** are harmonised to surname + initials; different people sharing both are merged
+  and one person with several spellings is split, so author counts are approximate.
+- **No relevance screening** was applied, so off-topic (mostly graph-theoretic) records are in the
+  corpus. See [Data quality](methodology.qmd#quality).
+- **Software versions.** `bibliometrix` changes function arguments between versions; the figures
+  were produced with the versions recorded in `renv.lock` and `session_info.txt`.
+- **Network layouts** are stochastic; the seed is fixed, but a different `bibliometrix` or
+  `igraph` version can still change a layout, never the underlying values.
+
+## 10. Troubleshooting
+
+| Symptom | Likely cause and fix |
+|---|---|
+| Script cannot find `data/raw/...` | Not run from the repository root. `cd` to the root first. |
+| `[FAILED] fig…` in script 03 | A `bibliometrix` function differs in your version. Read the message; restore the locked versions with `renv::restore()`. |
+| Tables on *Main findings* say "not found" | Script 03 has not been run, or `site/tables/` was not committed. |
+| Figures are missing on the site | Same cause; run script 03 and re-render. |
+| `quarto render` cannot find R packages | The renv project is not active; run from the repository root. |
+| Observed counts differ from *Expected* | The raw exports were changed, or script 01 was edited; restore the original files in `data/raw/`. |

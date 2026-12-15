@@ -1,0 +1,17 @@
+{
+  "index.qmd": {
+    "index.html": "136c1313"
+  },
+  "methodology.qmd": {
+    "methodology.html": "42da5783"
+  },
+  "reproducibility.qmd": {
+    "reproducibility.html": "f33d863b"
+  },
+  "results.qmd": {
+    "results.html": "137075f7"
+  },
+  "study-design.qmd": {
+    "study-design.html": "47f67a01"
+  }
+}
