@@ -259,12 +259,6 @@ expose the limits of an initially broad search.
 
 ![Thematic map of the corpus.](figures/fig10_thematic_map.png){#fig-thematic width=90%}
 
-```{r}
-#| results: asis
-#| echo: false
-show_tab("tab_thematic_clusters", caption = "Thematic map clusters", n = 15, digits = 3)
-```
-
 **Factorial analysis.** Multiple Correspondence Analysis (@fig-mca) separates graph-theoretic
 terminology from machine-learning and neural-network methodology. It is **exploratory**: the
 dimensions depend on the broad composition of the corpus and on keyword normalisation, and are
