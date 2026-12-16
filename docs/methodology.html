@@ -225,7 +225,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>This page describes how the corpus was built, from the search design to the final set of documents. Research questions and boundaries are on the <a href="scope.qmd">Scope</a> page; the code that implements each step is documented on the <a href="./reproducibility.html">Reproducibility</a> page.</p>
+<p>This page describes how the corpus was built, from the search design to the final set of documents. Research questions and boundaries are on the <a href="./index.html">Home</a> page; the code that implements each step is documented on the <a href="./reproducibility.html">Reproducibility</a> page.</p>
 <section id="search-design" class="level2">
 <h2 class="anchored" data-anchor-id="search-design">1. Search design</h2>
 <p>The topic sits between machine learning, computational physics, numerical analysis, celestial mechanics and geometric deep learning, so a single-discipline keyword set would miss relevant work. The search was organised around three conceptual dimensions:</p>
@@ -433,7 +433,7 @@ AND PY=(2015-2024)
 AND DT=(Article OR Review OR "Proceedings Paper")</code></pre>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<p><em>Queried through the OpenAlex API (<code>[https://api.openalex.org/works](https://api.openalex.org/works)</code>). The search string goes in <code>title_and_abstract.search</code>; the other filters are separate. The exclusion block lists the full words instead of wildcards. The query string and date are stored inside each exported JSON file.</em></p>
+<p><em>Queried through the OpenAlex API (<a href="https://api.openalex.org/works">https://api.openalex.org/works</a>). The search string goes in <code>title_and_abstract.search</code>; the other filters are separate. The exclusion block lists the full words instead of wildcards. The query string and date are stored inside each exported JSON file.</em></p>
 <!-- TODO(Daniela): OpenAlex_Q2.json stores the query and date but no "filter" field (Q1 does).
      Confirm that Q2 was also run with publication_year:2015-2024,type:article|review|preprint,
      as printed below. -->
@@ -799,7 +799,7 @@ Table&nbsp;1: Records at each stage, computed from the data files
 </tr>
 <tr class="even">
 <td>3 Rationale, 4 Objectives</td>
-<td><a href="scope.qmd">Scope</a></td>
+<td><a href="./index.html">Home</a></td>
 </tr>
 <tr class="odd">
 <td>5 Eligibility criteria</td>
@@ -1123,7 +1123,7 @@ Table&nbsp;2: Missing values by field (% of records)
 </section>
 <section id="analysis-plan" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-plan">6. Analysis plan</h2>
-<p>The analysis combines descriptive, relational and synthesis-oriented perspectives, organised by the research questions on the <a href="scope.qmd">Scope</a> page.</p>
+<p>The analysis combines descriptive, relational and synthesis-oriented perspectives, organised by the research questions on the <a href="./index.html">Home</a> page.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1732,7 +1732,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>This page describes how the corpus was built, from the search design to the final set of</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>documents. Research questions and boundaries are on the <span class="co">[</span><span class="ot">Scope</span><span class="co">](scope.qmd)</span> page; the code that</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>documents. Research questions and boundaries are on the <span class="co">[</span><span class="ot">Home</span><span class="co">](index.qmd)</span> page; the code that</span>
 <span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>implements each step is documented on the <span class="co">[</span><span class="ot">Reproducibility</span><span class="co">](reproducibility.qmd)</span> page.</span>
 <span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Search design</span></span>
@@ -1918,7 +1918,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a><span class="fu">### OpenAlex</span></span>
 <span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>*Queried through the OpenAlex API (<span class="in">`[https://api.openalex.org/works](https://api.openalex.org/works)`</span>). The search string goes in</span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>*Queried through the OpenAlex API (<span class="co">[</span><span class="ot">https://api.openalex.org/works</span><span class="co">](https://api.openalex.org/works)</span>). The search string goes in</span>
 <span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a><span class="in">`title_and_abstract.search`</span>; the other filters are separate. The exclusion block lists the full</span>
 <span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a>words instead of wildcards. The query string and date are stored inside each exported JSON</span>
 <span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a>file.*</span>
@@ -2115,7 +2115,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-404"><a href="#cb8-404" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> PRISMA 2020 item <span class="pp">|</span> Where it is addressed <span class="pp">|</span></span>
 <span id="cb8-405"><a href="#cb8-405" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
 <span id="cb8-406"><a href="#cb8-406" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 Title <span class="pp">|</span> <span class="co">[</span><span class="ot">Home</span><span class="co">](index.qmd)</span> <span class="pp">|</span></span>
-<span id="cb8-407"><a href="#cb8-407" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 Rationale, 4 Objectives <span class="pp">|</span> <span class="co">[</span><span class="ot">Scope</span><span class="co">](scope.qmd)</span> <span class="pp">|</span></span>
+<span id="cb8-407"><a href="#cb8-407" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 Rationale, 4 Objectives <span class="pp">|</span> <span class="co">[</span><span class="ot">Home</span><span class="co">](index.qmd)</span> <span class="pp">|</span></span>
 <span id="cb8-408"><a href="#cb8-408" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 Eligibility criteria <span class="pp">|</span> <span class="co">[</span><span class="ot">Boundaries</span><span class="co">](#boundaries-applied-in-the-queries)</span> and <span class="co">[</span><span class="ot">Queries</span><span class="co">](#queries)</span> <span class="pp">|</span></span>
 <span id="cb8-409"><a href="#cb8-409" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6 Information sources <span class="pp">|</span> <span class="co">[</span><span class="ot">Why these databases</span><span class="co">](#why-these-databases)</span>, search date in <span class="co">[</span><span class="ot">Queries</span><span class="co">](#queries)</span> <span class="pp">|</span></span>
 <span id="cb8-410"><a href="#cb8-410" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 7 Search strategy <span class="pp">|</span> <span class="co">[</span><span class="ot">Queries</span><span class="co">](#queries)</span>, <span class="co">[</span><span class="ot">iteration log</span><span class="co">](#search-iteration-log)</span> <span class="pp">|</span></span>
@@ -2241,7 +2241,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-532"><a href="#cb8-532" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Analysis plan</span></span>
 <span id="cb8-533"><a href="#cb8-533" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-534"><a href="#cb8-534" aria-hidden="true" tabindex="-1"></a>The analysis combines descriptive, relational and synthesis-oriented perspectives, organised by</span>
-<span id="cb8-535"><a href="#cb8-535" aria-hidden="true" tabindex="-1"></a>the research questions on the <span class="co">[</span><span class="ot">Scope</span><span class="co">](scope.qmd)</span> page.</span>
+<span id="cb8-535"><a href="#cb8-535" aria-hidden="true" tabindex="-1"></a>the research questions on the <span class="co">[</span><span class="ot">Home</span><span class="co">](index.qmd)</span> page.</span>
 <span id="cb8-536"><a href="#cb8-536" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-537"><a href="#cb8-537" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Dimension <span class="pp">|</span> Research question <span class="pp">|</span> Indicators and methods <span class="pp">|</span></span>
 <span id="cb8-538"><a href="#cb8-538" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>

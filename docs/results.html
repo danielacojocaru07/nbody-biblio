@@ -1472,56 +1472,6 @@ Figure&nbsp;10: Thematic map of the corpus.
 </figcaption>
 </figure>
 </div>
-<table class="caption-top table">
-<caption>Thematic map clusters</caption>
-<colgroup>
-<col style="width: 1%">
-<col style="width: 66%">
-<col style="width: 10%">
-<col style="width: 0%">
-<col style="width: 2%">
-<col style="width: 1%">
-<col style="width: 2%">
-<col style="width: 2%">
-<col style="width: 4%">
-<col style="width: 2%">
-<col style="width: 1%">
-<col style="width: 4%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: right;">groups</th>
-<th style="text-align: left;">words</th>
-<th style="text-align: left;">name_full</th>
-<th style="text-align: right;">n</th>
-<th style="text-align: right;">centrality</th>
-<th style="text-align: right;">density</th>
-<th style="text-align: right;">rcentrality</th>
-<th style="text-align: right;">rdensity</th>
-<th style="text-align: left;">name</th>
-<th style="text-align: left;">color</th>
-<th style="text-align: right;">freq</th>
-<th style="text-align: right;">fuzzy_cardinality</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">1</td>
-<td style="text-align: left;">hamiltonian graph 7.8</td>
-<td style="text-align: left;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
-</tr>
-</tbody>
-</table>
-<p>hamiltonians 4.8 hamiltonian graphs 3.1 graph theory 3 hamiltonian cycle 2.1 graphic methods 1.8 hamiltonian cycles 1.7 hamiltonicity 1.2 cycles 0.9 planar graph 0.8 |hamiltonian graph hamiltonians | 95| 1.848| 30.246| 4| 5|hamiltonian graph |#E41A1C80 | 1,098| 360.159| | 2|machine learning 6.9 hamiltonian neural networks 3.8 ordinary differential equations 3.6 dynamical systems 3.2 physics-informed machine learning 3.1 machine-learning 2.8 neural ordinary differential equations 2.7 hamiltonian systems 2 neural ordinary differential equation 1.8 deep neural networks 1.8 |machine learning hamiltonian neural networks | 46| 3.559| 31.119| 5| 6|machine learning |#377EB880 | 523| 150.481| | 3|neural-networks 6.2 deep learning 4 physics-informed neural networks 3.1 dynamics 2.8 inductive bias 2.6 learning systems 2.3 graph neural networks 2.2 lagrange multipliers 2.1 lagrangian 1.7 forecasting 1.5 |neural-networks deep learning | 47| 4.922| 27.536| 6| 3|neural-networks |#4DAF4A80 | 554| 139.508| | 4|neural networks 8.3 artificial neural networks 2.7 orbits 2.5 three-body problem 2.3 n-body simulations 2.1 methods: numerical 1.9 celestial mechanics 1.8 stability 1.8 systems 1.8 numerical methods 1.6 |neural networks artificial neural networks | 36| 1.626| 28.333| 3| 4|neural networks |#984EA380 | 278| 133.114| | 5|interpretability 5.2 algorithm 5.2 property 4.5 model 4.4 artificial neural network 4.4 prediction 4.1 article 4.1 network architecture 3 neural network 2.8 convolution 2.3 |interpretability algorithm | 17| 1.401| 25.563| 2| 1|interpretability |#FF7F0080 | 129| 79.887| | 6|hamilton cycle 11 adjacency matrix 8.5 spectral radius 6 locally hamiltonian 5.2 maximum degree 4.4 locally traceable 4.4 toeplitz graph 4.3 hyper-hamiltonian graph 4.3 polynomials 3.6 |hamilton cycle adjacency matrix | 9| 0.294| 25.964| 1| 2|hamilton cycle |#A6562880 | 60| 52.851|</p>
 <p><strong>Factorial analysis.</strong> Multiple Correspondence Analysis (<a href="#fig-mca" class="quarto-xref">Figure&nbsp;11</a>) separates graph-theoretic terminology from machine-learning and neural-network methodology. It is <strong>exploratory</strong>: the dimensions depend on the broad composition of the corpus and on keyword normalisation, and are not a definitive classification of the field.</p>
 <div id="fig-mca" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2494,87 +2444,81 @@ Figure&nbsp;12: Temporal evolution of keywords (trend topics).
 <span id="cb1-283"><a href="#cb1-283" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-284"><a href="#cb1-284" aria-hidden="true" tabindex="-1"></a><span class="al">![Thematic map of the corpus.](figures/fig10_thematic_map.png)</span>{#fig-thematic width=90%}</span>
 <span id="cb1-285"><a href="#cb1-285" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a><span class="fu">show_tab</span>(<span class="st">"tab_thematic_clusters"</span>, <span class="at">caption =</span> <span class="st">"Thematic map clusters"</span>, <span class="at">n =</span> <span class="dv">15</span>, <span class="at">digits =</span> <span class="dv">3</span>)</span>
-<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-294"><a href="#cb1-294" aria-hidden="true" tabindex="-1"></a>**Factorial analysis.** Multiple Correspondence Analysis (@fig-mca) separates graph-theoretic</span>
-<span id="cb1-295"><a href="#cb1-295" aria-hidden="true" tabindex="-1"></a>terminology from machine-learning and neural-network methodology. It is **exploratory**: the</span>
-<span id="cb1-296"><a href="#cb1-296" aria-hidden="true" tabindex="-1"></a>dimensions depend on the broad composition of the corpus and on keyword normalisation, and are</span>
-<span id="cb1-297"><a href="#cb1-297" aria-hidden="true" tabindex="-1"></a>not a definitive classification of the field.</span>
+<span id="cb1-286"><a href="#cb1-286" aria-hidden="true" tabindex="-1"></a>**Factorial analysis.** Multiple Correspondence Analysis (@fig-mca) separates graph-theoretic</span>
+<span id="cb1-287"><a href="#cb1-287" aria-hidden="true" tabindex="-1"></a>terminology from machine-learning and neural-network methodology. It is **exploratory**: the</span>
+<span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a>dimensions depend on the broad composition of the corpus and on keyword normalisation, and are</span>
+<span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a>not a definitive classification of the field.</span>
+<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a><span class="al">![Multiple Correspondence Analysis of keywords.](figures/fig11_mca.png)</span>{#fig-mca width=90%}</span>
+<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a>**Takeaway.** The corpus contains several interconnected but not equivalent research directions.</span>
+<span id="cb1-294"><a href="#cb1-294" aria-hidden="true" tabindex="-1"></a>The distinction between combinatorial graph theory, graph-based machine learning and Hamiltonian</span>
+<span id="cb1-295"><a href="#cb1-295" aria-hidden="true" tabindex="-1"></a>mechanics is essential when refining the literature selection.</span>
+<span id="cb1-296"><a href="#cb1-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-297"><a href="#cb1-297" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Thematic evolution {#evolution}</span></span>
 <span id="cb1-298"><a href="#cb1-298" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-299"><a href="#cb1-299" aria-hidden="true" tabindex="-1"></a><span class="al">![Multiple Correspondence Analysis of keywords.](figures/fig11_mca.png)</span>{#fig-mca width=90%}</span>
+<span id="cb1-299"><a href="#cb1-299" aria-hidden="true" tabindex="-1"></a>**RQ4: How have the main research themes evolved over time?**</span>
 <span id="cb1-300"><a href="#cb1-300" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-301"><a href="#cb1-301" aria-hidden="true" tabindex="-1"></a>**Takeaway.** The corpus contains several interconnected but not equivalent research directions.</span>
-<span id="cb1-302"><a href="#cb1-302" aria-hidden="true" tabindex="-1"></a>The distinction between combinatorial graph theory, graph-based machine learning and Hamiltonian</span>
-<span id="cb1-303"><a href="#cb1-303" aria-hidden="true" tabindex="-1"></a>mechanics is essential when refining the literature selection.</span>
-<span id="cb1-304"><a href="#cb1-304" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-305"><a href="#cb1-305" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Thematic evolution {#evolution}</span></span>
-<span id="cb1-306"><a href="#cb1-306" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-307"><a href="#cb1-307" aria-hidden="true" tabindex="-1"></a>**RQ4: How have the main research themes evolved over time?**</span>
-<span id="cb1-308"><a href="#cb1-308" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-309"><a href="#cb1-309" aria-hidden="true" tabindex="-1"></a>Trend-topic analysis (@fig-trends) shows when terms become prominent, which complements overall</span>
-<span id="cb1-310"><a href="#cb1-310" aria-hidden="true" tabindex="-1"></a>frequency.</span>
+<span id="cb1-301"><a href="#cb1-301" aria-hidden="true" tabindex="-1"></a>Trend-topic analysis (@fig-trends) shows when terms become prominent, which complements overall</span>
+<span id="cb1-302"><a href="#cb1-302" aria-hidden="true" tabindex="-1"></a>frequency.</span>
+<span id="cb1-303"><a href="#cb1-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-304"><a href="#cb1-304" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Earlier terms** are tied to classical graph theory: complete graphs, claw-free graphs and</span>
+<span id="cb1-305"><a href="#cb1-305" aria-hidden="true" tabindex="-1"></a>  Hamiltonian cycles, consistent with the lexical overlap described above.</span>
+<span id="cb1-306"><a href="#cb1-306" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**More recent terms** show machine-learning concepts: *energy conservation (physics)* appears</span>
+<span id="cb1-307"><a href="#cb1-307" aria-hidden="true" tabindex="-1"></a>  around 2021, *machine learning* and *deep learning* have median publication years around 2022,</span>
+<span id="cb1-308"><a href="#cb1-308" aria-hidden="true" tabindex="-1"></a>  and *neural networks* is prominent late in the period.</span>
+<span id="cb1-309"><a href="#cb1-309" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Message passing** spans roughly 2017–2022, indicating a sustained presence of graph-based</span>
+<span id="cb1-310"><a href="#cb1-310" aria-hidden="true" tabindex="-1"></a>  computation.</span>
 <span id="cb1-311"><a href="#cb1-311" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-312"><a href="#cb1-312" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Earlier terms** are tied to classical graph theory: complete graphs, claw-free graphs and</span>
-<span id="cb1-313"><a href="#cb1-313" aria-hidden="true" tabindex="-1"></a>  Hamiltonian cycles, consistent with the lexical overlap described above.</span>
-<span id="cb1-314"><a href="#cb1-314" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**More recent terms** show machine-learning concepts: *energy conservation (physics)* appears</span>
-<span id="cb1-315"><a href="#cb1-315" aria-hidden="true" tabindex="-1"></a>  around 2021, *machine learning* and *deep learning* have median publication years around 2022,</span>
-<span id="cb1-316"><a href="#cb1-316" aria-hidden="true" tabindex="-1"></a>  and *neural networks* is prominent late in the period.</span>
-<span id="cb1-317"><a href="#cb1-317" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Message passing** spans roughly 2017–2022, indicating a sustained presence of graph-based</span>
-<span id="cb1-318"><a href="#cb1-318" aria-hidden="true" tabindex="-1"></a>  computation.</span>
-<span id="cb1-319"><a href="#cb1-319" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-320"><a href="#cb1-320" aria-hidden="true" tabindex="-1"></a><span class="al">![Temporal evolution of keywords (trend topics).](figures/fig12_trend_topics.png)</span>{#fig-trends width=90%}</span>
+<span id="cb1-312"><a href="#cb1-312" aria-hidden="true" tabindex="-1"></a><span class="al">![Temporal evolution of keywords (trend topics).](figures/fig12_trend_topics.png)</span>{#fig-trends width=90%}</span>
+<span id="cb1-313"><a href="#cb1-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-316"><a href="#cb1-316" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-317"><a href="#cb1-317" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb1-318"><a href="#cb1-318" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-319"><a href="#cb1-319" aria-hidden="true" tabindex="-1"></a><span class="fu">show_tab</span>(<span class="st">"tab_trend_topics"</span>, <span class="at">caption =</span> <span class="st">"Trend topics summary"</span>, <span class="at">n =</span> <span class="dv">15</span>, <span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb1-320"><a href="#cb1-320" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb1-321"><a href="#cb1-321" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-324"><a href="#cb1-324" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb1-325"><a href="#cb1-325" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb1-326"><a href="#cb1-326" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb1-327"><a href="#cb1-327" aria-hidden="true" tabindex="-1"></a><span class="fu">show_tab</span>(<span class="st">"tab_trend_topics"</span>, <span class="at">caption =</span> <span class="st">"Trend topics summary"</span>, <span class="at">n =</span> <span class="dv">15</span>, <span class="at">digits =</span> <span class="dv">2</span>)</span>
-<span id="cb1-328"><a href="#cb1-328" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-329"><a href="#cb1-329" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-330"><a href="#cb1-330" aria-hidden="true" tabindex="-1"></a>These patterns indicate a gradual rise of machine-learning and neural-modelling vocabulary within</span>
-<span id="cb1-331"><a href="#cb1-331" aria-hidden="true" tabindex="-1"></a>the broader literature. The presence of a term does not establish that every corresponding</span>
-<span id="cb1-332"><a href="#cb1-332" aria-hidden="true" tabindex="-1"></a>publication addresses physical dynamical systems; that must be checked in the publications</span>
-<span id="cb1-333"><a href="#cb1-333" aria-hidden="true" tabindex="-1"></a>themselves. For this study, the emergence of *energy conservation*, *neural networks* and</span>
-<span id="cb1-334"><a href="#cb1-334" aria-hidden="true" tabindex="-1"></a>*message passing* is relevant because these concepts connect directly to physical consistency,</span>
-<span id="cb1-335"><a href="#cb1-335" aria-hidden="true" tabindex="-1"></a>relational representations and the learning of interacting dynamical systems.</span>
-<span id="cb1-336"><a href="#cb1-336" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-337"><a href="#cb1-337" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Synthesis and implications {#synthesis}</span></span>
-<span id="cb1-338"><a href="#cb1-338" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-339"><a href="#cb1-339" aria-hidden="true" tabindex="-1"></a>**RQ5: What has received substantial attention, and what appears less explored?**</span>
-<span id="cb1-340"><a href="#cb1-340" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a>Combining the descriptive, citation-based and conceptual views, four methodological directions</span>
-<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a>stand out as relevant to gravitational *N*-body dynamics:</span>
-<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Hamiltonian and Lagrangian neural approaches** encode the mathematical structure of</span>
-<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a>   mechanical systems in the model, which matters for conserving physical quantities over long</span>
-<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>   trajectories (Greydanus et al., 2019; Cranmer et al., 2020).</span>
-<span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Physics-informed learning** introduces governing equations and physical constraints</span>
-<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a>   through the training objective (Raissi et al., 2019; Karniadakis et al., 2021).</span>
-<span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Graph-based and relational architectures** represent interacting entities and their</span>
-<span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a>   relationships directly, a natural fit for systems where pairwise interactions determine the</span>
-<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>   dynamics (Battaglia et al., 2016; Sanchez-Gonzalez et al., 2019).</span>
-<span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Neural ODEs** connect learned dynamics with numerical integration and continuous-time</span>
-<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a>   modelling, so the choice of model and of integrator are linked (Chen et al., 2018).</span>
-<span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
-<span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a><span class="fu">## What the evidence does and does not show</span></span>
-<span id="cb1-357"><a href="#cb1-357" aria-hidden="true" tabindex="-1"></a>The bibliometric evidence **does not**, by itself, establish whether a particular combination of</span>
-<span id="cb1-358"><a href="#cb1-358" aria-hidden="true" tabindex="-1"></a>these approaches has been sufficiently investigated, or whether a specific research gap exists.</span>
-<span id="cb1-359"><a href="#cb1-359" aria-hidden="true" tabindex="-1"></a>It does show a set of foundations and venues worth reading closely. The open questions it</span>
-<span id="cb1-360"><a href="#cb1-360" aria-hidden="true" tabindex="-1"></a>supports are about how **physical constraints, architectural inductive biases and numerical</span>
-<span id="cb1-361"><a href="#cb1-361" aria-hidden="true" tabindex="-1"></a>integration strategies** have been evaluated in existing studies, in terms of prediction</span>
-<span id="cb1-362"><a href="#cb1-362" aria-hidden="true" tabindex="-1"></a>accuracy, conservation of physical quantities, long-term stability and generalisation to unseen</span>
-<span id="cb1-363"><a href="#cb1-363" aria-hidden="true" tabindex="-1"></a>system configurations. Answering them requires reading the full texts of the selected</span>
-<span id="cb1-364"><a href="#cb1-364" aria-hidden="true" tabindex="-1"></a>publications, which is the next stage of the literature review.</span>
-<span id="cb1-365"><a href="#cb1-365" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-366"><a href="#cb1-366" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-367"><a href="#cb1-367" aria-hidden="true" tabindex="-1"></a>The selection of publications and sources for that stage should therefore prioritise work that</span>
-<span id="cb1-368"><a href="#cb1-368" aria-hidden="true" tabindex="-1"></a>explicitly addresses **physical dynamical systems, interacting particle models and</span>
-<span id="cb1-369"><a href="#cb1-369" aria-hidden="true" tabindex="-1"></a>structure-aware neural approaches**, rather than relying only on global citation rankings or</span>
-<span id="cb1-370"><a href="#cb1-370" aria-hidden="true" tabindex="-1"></a>keyword frequencies.</span>
+<span id="cb1-322"><a href="#cb1-322" aria-hidden="true" tabindex="-1"></a>These patterns indicate a gradual rise of machine-learning and neural-modelling vocabulary within</span>
+<span id="cb1-323"><a href="#cb1-323" aria-hidden="true" tabindex="-1"></a>the broader literature. The presence of a term does not establish that every corresponding</span>
+<span id="cb1-324"><a href="#cb1-324" aria-hidden="true" tabindex="-1"></a>publication addresses physical dynamical systems; that must be checked in the publications</span>
+<span id="cb1-325"><a href="#cb1-325" aria-hidden="true" tabindex="-1"></a>themselves. For this study, the emergence of *energy conservation*, *neural networks* and</span>
+<span id="cb1-326"><a href="#cb1-326" aria-hidden="true" tabindex="-1"></a>*message passing* is relevant because these concepts connect directly to physical consistency,</span>
+<span id="cb1-327"><a href="#cb1-327" aria-hidden="true" tabindex="-1"></a>relational representations and the learning of interacting dynamical systems.</span>
+<span id="cb1-328"><a href="#cb1-328" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-329"><a href="#cb1-329" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Synthesis and implications {#synthesis}</span></span>
+<span id="cb1-330"><a href="#cb1-330" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-331"><a href="#cb1-331" aria-hidden="true" tabindex="-1"></a>**RQ5: What has received substantial attention, and what appears less explored?**</span>
+<span id="cb1-332"><a href="#cb1-332" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-333"><a href="#cb1-333" aria-hidden="true" tabindex="-1"></a>Combining the descriptive, citation-based and conceptual views, four methodological directions</span>
+<span id="cb1-334"><a href="#cb1-334" aria-hidden="true" tabindex="-1"></a>stand out as relevant to gravitational *N*-body dynamics:</span>
+<span id="cb1-335"><a href="#cb1-335" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-336"><a href="#cb1-336" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Hamiltonian and Lagrangian neural approaches** encode the mathematical structure of</span>
+<span id="cb1-337"><a href="#cb1-337" aria-hidden="true" tabindex="-1"></a>   mechanical systems in the model, which matters for conserving physical quantities over long</span>
+<span id="cb1-338"><a href="#cb1-338" aria-hidden="true" tabindex="-1"></a>   trajectories (Greydanus et al., 2019; Cranmer et al., 2020).</span>
+<span id="cb1-339"><a href="#cb1-339" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Physics-informed learning** introduces governing equations and physical constraints</span>
+<span id="cb1-340"><a href="#cb1-340" aria-hidden="true" tabindex="-1"></a>   through the training objective (Raissi et al., 2019; Karniadakis et al., 2021).</span>
+<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Graph-based and relational architectures** represent interacting entities and their</span>
+<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a>   relationships directly, a natural fit for systems where pairwise interactions determine the</span>
+<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a>   dynamics (Battaglia et al., 2016; Sanchez-Gonzalez et al., 2019).</span>
+<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Neural ODEs** connect learned dynamics with numerical integration and continuous-time</span>
+<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a>   modelling, so the choice of model and of integrator are linked (Chen et al., 2018).</span>
+<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a><span class="fu">## What the evidence does and does not show</span></span>
+<span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a>The bibliometric evidence **does not**, by itself, establish whether a particular combination of</span>
+<span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a>these approaches has been sufficiently investigated, or whether a specific research gap exists.</span>
+<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>It does show a set of foundations and venues worth reading closely. The open questions it</span>
+<span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a>supports are about how **physical constraints, architectural inductive biases and numerical</span>
+<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a>integration strategies** have been evaluated in existing studies, in terms of prediction</span>
+<span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a>accuracy, conservation of physical quantities, long-term stability and generalisation to unseen</span>
+<span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a>system configurations. Answering them requires reading the full texts of the selected</span>
+<span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a>publications, which is the next stage of the literature review.</span>
+<span id="cb1-357"><a href="#cb1-357" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-358"><a href="#cb1-358" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-359"><a href="#cb1-359" aria-hidden="true" tabindex="-1"></a>The selection of publications and sources for that stage should therefore prioritise work that</span>
+<span id="cb1-360"><a href="#cb1-360" aria-hidden="true" tabindex="-1"></a>explicitly addresses **physical dynamical systems, interacting particle models and</span>
+<span id="cb1-361"><a href="#cb1-361" aria-hidden="true" tabindex="-1"></a>structure-aware neural approaches**, rather than relying only on global citation rankings or</span>
+<span id="cb1-362"><a href="#cb1-362" aria-hidden="true" tabindex="-1"></a>keyword frequencies.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

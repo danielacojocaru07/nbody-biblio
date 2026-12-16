@@ -15,7 +15,7 @@ n_final <- nrow(df)
 ```
 
 This page describes how the corpus was built, from the search design to the final set of
-documents. Research questions and boundaries are on the [Scope](scope.qmd) page; the code that
+documents. Research questions and boundaries are on the [Home](index.qmd) page; the code that
 implements each step is documented on the [Reproducibility](reproducibility.qmd) page.
 
 ## 1. Search design
@@ -201,7 +201,7 @@ AND DT=(Article OR Review OR "Proceedings Paper")
 
 ### OpenAlex
 
-*Queried through the OpenAlex API (`[https://api.openalex.org/works](https://api.openalex.org/works)`). The search string goes in
+*Queried through the OpenAlex API ([https://api.openalex.org/works](https://api.openalex.org/works)). The search string goes in
 `title_and_abstract.search`; the other filters are separate. The exclusion block lists the full
 words instead of wildcards. The query string and date are stored inside each exported JSON
 file.*
@@ -398,7 +398,7 @@ Only the items that apply to a bibliometric (not a clinical) review are mapped.
 | PRISMA 2020 item | Where it is addressed |
 |---|---|
 | 1 Title | [Home](index.qmd) |
-| 3 Rationale, 4 Objectives | [Scope](scope.qmd) |
+| 3 Rationale, 4 Objectives | [Home](index.qmd) |
 | 5 Eligibility criteria | [Boundaries](#boundaries-applied-in-the-queries) and [Queries](#queries) |
 | 6 Information sources | [Why these databases](#why-these-databases), search date in [Queries](#queries) |
 | 7 Search strategy | [Queries](#queries), [iteration log](#search-iteration-log) |
@@ -524,7 +524,7 @@ Two practical consequences follow.
 ## 6. Analysis plan
 
 The analysis combines descriptive, relational and synthesis-oriented perspectives, organised by
-the research questions on the [Scope](scope.qmd) page.
+the research questions on the [Home](index.qmd) page.
 
 | Dimension | Research question | Indicators and methods |
 |---|---|---|

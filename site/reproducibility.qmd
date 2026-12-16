@@ -50,7 +50,7 @@ identically on any machine.
 │  └─ 03_figures_tables.R
 └─ site/                          Quarto project
    ├─ _quarto.yml
-   ├─ index.qmd · scope.qmd · methodology.qmd · results.qmd · reproducibility.qmd
+   ├─ index.qmd · methodology.qmd · results.qmd · reproducibility.qmd
    ├─ figures/                    written by script 03
    └─ tables/                     written by script 03
 ```

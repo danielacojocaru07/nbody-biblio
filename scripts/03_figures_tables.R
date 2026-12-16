@@ -89,8 +89,7 @@ safe("fig01 annual production", {
     geom_point(colour = col, size = 2) +
     geom_text(aes(label = Freq), vjust = -0.9, size = 3) +
     scale_x_continuous(breaks = yr$Year) +
-    labs(title = "Annual scientific production", x = NULL, y = "Documents",
-         caption = "2025 is an incomplete year (dashed segment).") +
+    labs(title = "Annual scientific production", x = NULL, y = "Documents") +
     expand_limits(y = max(yr$Freq) * 1.1)
   save_gg(p, "fig01_annual_production")
 })
