@@ -25,7 +25,7 @@ flowchart TD
     S1 --> F["data/processed/<br/>dataset_final.csv"]
     F --> OR["02_openrefine_apply.R<br/>curation"]
     OR --> C["03_convert_to_wos.R<br/>WoS plain text"]
-    C --> S2["04_build_M.R<br/>bibliometrix object M"]
+    C --> S2["04_build.R<br/>bibliometrix object M"]
     S2 --> RD["dataset_final.RData"]
     RD --> S3["05_analysis.R<br/>figures · tables"]
     S3 --> O["site/figures/<br/>site/tables/"]
@@ -47,13 +47,13 @@ identically on any machine.
 │  ├─ processed/                  dataset_final.csv, dataset_final.RData
 │  └─ curated/                    dataset_refined.tsv, savedrecs.txt
 ├─ docs/                          rendered site output (GitHub Pages root)
-├─ openrefine/operations.json     curation history
 ├─ run_all.R                      runs scripts 01 to 05
 ├─ scripts/
 │  ├─ 01_prepare_dataset.R
+│  ├─ operations.json            OpenRefine curation history
 │  ├─ 02_openrefine_apply.R
 │  ├─ 03_convert_to_wos.R
-│  ├─ 04_build_M.R
+│  ├─ 04_build.R
 │  └─ 05_analysis.R
 └─ site/                          Quarto project
    ├─ _quarto.yml
@@ -133,7 +133,7 @@ Script 01 compares titles pairwise in plain R, so the de-duplication step can ta
 
 ### `02_openrefine_apply.R` {#script-02}
 
-Creates an OpenRefine project from `dataset_final.csv`, applies `openrefine/operations.json`,
+Creates an OpenRefine project from `dataset_final.csv`, applies `scripts/operations.json`,
 exports `data/curated/dataset_refined.tsv` and deletes the project.
 
 ### `03_convert_to_wos.R` {#script-03}
@@ -141,7 +141,7 @@ exports `data/curated/dataset_refined.tsv` and deletes the project.
 Converts a curated CSV/TSV (this schema, a native Scopus CSV or a WoS tab export) to the Web of
 Science plain-text format: `Rscript scripts/03_convert_to_wos.R input output`.
 
-### `04_build_M.R` {#script-04}
+### `04_build.R` {#script-04}
 
 Imports `savedrecs.txt` with `convert2df()`, checks record identity, recodes 2025 to 2024 and
 saves `dataset_final.RData` (969 documents).

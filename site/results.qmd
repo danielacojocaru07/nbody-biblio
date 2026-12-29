@@ -258,8 +258,8 @@ show_tab("tab_keyword_network_centrality", caption = "Keyword network: cluster m
 **Thematic map.** The thematic map (@fig-thematic) positions themes by centrality (connection
 with other themes) and density (internal development). It uses the merged keyword field and
 Louvain clustering. The neural-network and machine-learning theme falls among the motor themes.
-The graph-theory theme is large and central but less dense, and the neural-ODE theme sits among
-the basic themes. The prominence of graph-theoretic terminology affects the clusters, which also
+The graph-theory theme is large and central, with a density close to the median, and the
+neural-ODE theme sits among the basic themes. The prominence of graph-theoretic terminology affects the clusters, which also
 exposes the limits of an initially broad search.
 
 ![Thematic map of the corpus.](figures/fig10_thematic_map.png){#fig-thematic width=90%}

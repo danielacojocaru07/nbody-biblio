@@ -102,7 +102,7 @@ knitr::kable(
 ::: {.callout-warning}
 ## Read the corpus with care
 - **Early-access year recoding.** A small number of records carry a 2025 volume year in the raw
-  exports and are recoded to 2024 in `scripts/04_build_M.R` so the 2015–2024 study window is
+  exports and are recoded to 2024 in `scripts/04_build.R` so the 2015–2024 study window is
   not truncated.
 - **Lexical ambiguity.** *Hamiltonian graph*, *Hamiltonian cycle* and *Hamiltonian system*
   denote different concepts in graph theory and in classical mechanics. Part of the corpus is

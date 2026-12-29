@@ -18,12 +18,17 @@ This repository contains the raw bibliographic exports, deterministic R data-pre
 ├── .gitignore
 ├── data/
 │   ├── raw/                         # Frozen database exports (Scopus, WoS, OpenAlex Q1/Q2/merged) & dataset_raw.csv
-│   └── processed/                   # De-duplicated dataset_final.csv & bibliometrix object dataset_final.RData
+│   ├── processed/                   # De-duplicated dataset_final.csv & bibliometrix object dataset_final.RData
+│   └── curated/                     # OpenRefine output (TSV) & WoS plain-text file
+├── run_all.R                        # Runs scripts 01-05
 ├── docs/                            # Rendered Quarto website output (GitHub Pages root)
 ├── scripts/
 │   ├── 01_prepare_dataset.R         # Merge Q1+Q2, harmonise schemas, de-duplicate (1,853 -> 970 records)
-│   ├── 02_run_analysis.R            # Build bibliometrix object M (2015–2024) and print summary statistics
-│   └── 03_figures_tables.R          # Generate all figures (fig01–fig12), CSV tables, and session_info.txt
+│   ├── operations.json              # OpenRefine curation history
+│   ├── 02_openrefine_apply.R        # Apply the history (needs a running OpenRefine)
+│   ├── 03_convert_to_wos.R          # Curated CSV/TSV (or Scopus/WoS export) -> WoS plain text
+│   ├── 04_build.R                   # Import with convert2df (969 documents)
+│   └── 05_analysis.R                # Figures, tables, session_info.txt
 └── site/                            # Quarto website source
     ├── _quarto.yml
     ├── index.qmd                    # Home: overview, research questions & corpus summary
@@ -36,15 +41,15 @@ This repository contains the raw bibliographic exports, deterministic R data-pre
 
 ## Quick Start
 
-Run the three scripts from the repository root in order, then render the website:
+Start OpenRefine (3.9.3, default port 3333), then from the repository root:
 
 ```bash
-Rscript scripts/01_prepare_dataset.R
-Rscript scripts/02_run_analysis.R
-Rscript scripts/03_figures_tables.R
+Rscript run_all.R
 quarto render site
 ```
 
+Needs R with `bibliometrix`, `dplyr`, `tidyr`, `ggplot2`, `jsonlite`, `maps`, `httr2`.
+
 * **Inputs:** `data/raw/` (`Scopus_Q1.csv`, `Scopus_Q2.csv`, `WoS_Q1.txt`, `WoS_Q2.txt`, `OpenAlex_Q1.json`, `OpenAlex_Q2.json`)
 * **Processed data:** `data/processed/dataset_final.csv` and `data/processed/dataset_final.RData`
-* **Site assets & build:** `site/figures/`, `site/tables/`, and rendered HTML in `docs/`[cite: 5]
+* **Site assets & build:** `site/figures/`, `site/tables/`, and rendered HTML in `docs/`

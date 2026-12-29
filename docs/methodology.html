@@ -320,7 +320,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="boundaries-applied-in-the-queries" class="level3">
 <h3 class="anchored" data-anchor-id="boundaries-applied-in-the-queries">Boundaries applied in the queries</h3>
 <ul>
-<li><strong>Period:</strong> 2015–2024 in the query filters. A small number of records carry publication year 2025 and are recoded to 2024 in <code>04_build_M.R</code> (see <a href="#data-preparation">data preparation</a>).</li>
+<li><strong>Period:</strong> 2015–2024 in the query filters. A small number of records carry publication year 2025 and are recoded to 2024 in <code>04_build.R</code> (see <a href="#data-preparation">data preparation</a>).</li>
 <li><strong>Document types:</strong> journal articles, conference papers and reviews (Scopus <code>ar</code>/<code>cp</code>/<code>re</code>; WoS <em>Article</em>, <em>Review</em>, <em>Proceedings Paper</em>; OpenAlex <code>article</code>, <code>review</code>).</li>
 <li><strong>Preprints (documented deviation):</strong> OpenAlex queries also include <code>preprint</code>, because key literature (e.g.&nbsp;Hamiltonian Neural Networks, Symplectic ODE-Net) circulates primarily as arXiv records, which Scopus and WoS do not index.</li>
 <li><strong>Language:</strong> no language filter.</li>
@@ -959,15 +959,15 @@ Table&nbsp;1: Records at each stage, computed from the data files
 </section>
 <section id="curation-in-openrefine" class="level3">
 <h3 class="anchored" data-anchor-id="curation-in-openrefine">Curation in OpenRefine</h3>
-<p><code>scripts/02_openrefine_apply.R</code> applies the operation history in <code>openrefine/operations.json</code> and writes <code>data/curated/dataset_refined.tsv</code>. The history normalises the case, hyphenation and selected spelling, plural and acronym variants of keywords, rewrites author names as surname and initials, and harmonises common institution words and country names.</p>
+<p><code>scripts/02_openrefine_apply.R</code> applies the operation history in <code>scripts/operations.json</code> and writes <code>data/curated/dataset_refined.tsv</code>. The history normalises the case, hyphenation and selected spelling, plural and acronym variants of keywords, rewrites author names as surname and initials, and harmonises common institution words and country names.</p>
 </section>
 <section id="conversion-and-import" class="level3">
 <h3 class="anchored" data-anchor-id="conversion-and-import">Conversion and import</h3>
-<p><code>scripts/03_convert_to_wos.R</code> writes the curated table in the Web of Science plain-text format (<code>data/curated/savedrecs.txt</code>). It also rewrites Scopus cited references into the Web of Science layout; about 15% of those strings cannot be rewritten and are kept. OpenAlex affiliations are left out. <code>scripts/04_build_M.R</code> imports the file with <code>convert2df()</code>, normalises document types, drops records without author, title or year, and saves <code>dataset_final.RData</code>.</p>
+<p><code>scripts/03_convert_to_wos.R</code> writes the curated table in the Web of Science plain-text format (<code>data/curated/savedrecs.txt</code>). It also rewrites Scopus cited references into the Web of Science layout; about 15% of those strings cannot be rewritten and are kept. OpenAlex affiliations are left out. <code>scripts/04_build.R</code> imports the file with <code>convert2df()</code>, normalises document types, drops records without author, title or year, and saves <code>dataset_final.RData</code>.</p>
 </section>
 <section id="publication-years-outside-the-window" class="level3">
 <h3 class="anchored" data-anchor-id="publication-years-outside-the-window">Publication years outside the window</h3>
-<p>The queries filter on 2015–2024, but a few records carry publication year 2025 (typically early-access articles). In <code>scripts/04_build_M.R</code>, records dated <code>2025</code> are recoded to <code>2024</code> so the analysis covers the 2015–2024 window without truncation, while <code>dataset_final.csv</code> preserves the original year.</p>
+<p>The queries filter on 2015–2024, but a few records carry publication year 2025 (typically early-access articles). In <code>scripts/04_build.R</code>, records dated <code>2025</code> are recoded to <code>2024</code> so the analysis covers the 2015–2024 window without truncation, while <code>dataset_final.csv</code> preserves the original year.</p>
 </section>
 <section id="analysis-parameters" class="level3">
 <h3 class="anchored" data-anchor-id="analysis-parameters">Analysis parameters</h3>
@@ -1764,7 +1764,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Boundaries applied in the queries</span></span>
 <span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Period:** 2015–2024 in the query filters. A small number of records carry publication year</span>
-<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>  2025 and are recoded to 2024 in <span class="in">`04_build_M.R`</span> (see <span class="co">[</span><span class="ot">data preparation</span><span class="co">](#data-preparation)</span>).</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>  2025 and are recoded to 2024 in <span class="in">`04_build.R`</span> (see <span class="co">[</span><span class="ot">data preparation</span><span class="co">](#data-preparation)</span>).</span>
 <span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Document types:** journal articles, conference papers and reviews</span>
 <span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>  (Scopus <span class="in">`ar`</span>/<span class="in">`cp`</span>/<span class="in">`re`</span>; WoS *Article*, *Review*, *Proceedings Paper*; OpenAlex <span class="in">`article`</span>,</span>
 <span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>  <span class="in">`review`</span>).</span>
@@ -2153,7 +2153,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-447"><a href="#cb8-447" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-448"><a href="#cb8-448" aria-hidden="true" tabindex="-1"></a><span class="fu">### Curation in OpenRefine</span></span>
 <span id="cb8-449"><a href="#cb8-449" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-450"><a href="#cb8-450" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/02_openrefine_apply.R`</span> applies the operation history in <span class="in">`openrefine/operations.json`</span> and</span>
+<span id="cb8-450"><a href="#cb8-450" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/02_openrefine_apply.R`</span> applies the operation history in <span class="in">`scripts/operations.json`</span> and</span>
 <span id="cb8-451"><a href="#cb8-451" aria-hidden="true" tabindex="-1"></a>writes <span class="in">`data/curated/dataset_refined.tsv`</span>. The history normalises the case, hyphenation and</span>
 <span id="cb8-452"><a href="#cb8-452" aria-hidden="true" tabindex="-1"></a>selected spelling, plural and acronym variants of keywords, rewrites author names as surname and</span>
 <span id="cb8-453"><a href="#cb8-453" aria-hidden="true" tabindex="-1"></a>initials, and harmonises common institution words and country names.</span>
@@ -2163,13 +2163,13 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-457"><a href="#cb8-457" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/03_convert_to_wos.R`</span> writes the curated table in the Web of Science plain-text format</span>
 <span id="cb8-458"><a href="#cb8-458" aria-hidden="true" tabindex="-1"></a>(<span class="in">`data/curated/savedrecs.txt`</span>). It also rewrites Scopus cited references into the Web of Science</span>
 <span id="cb8-459"><a href="#cb8-459" aria-hidden="true" tabindex="-1"></a>layout; about 15% of those strings cannot be rewritten and are kept. OpenAlex affiliations are</span>
-<span id="cb8-460"><a href="#cb8-460" aria-hidden="true" tabindex="-1"></a>left out. <span class="in">`scripts/04_build_M.R`</span> imports the file with <span class="in">`convert2df()`</span>, normalises document types,</span>
+<span id="cb8-460"><a href="#cb8-460" aria-hidden="true" tabindex="-1"></a>left out. <span class="in">`scripts/04_build.R`</span> imports the file with <span class="in">`convert2df()`</span>, normalises document types,</span>
 <span id="cb8-461"><a href="#cb8-461" aria-hidden="true" tabindex="-1"></a>drops records without author, title or year, and saves <span class="in">`dataset_final.RData`</span>.</span>
 <span id="cb8-462"><a href="#cb8-462" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-463"><a href="#cb8-463" aria-hidden="true" tabindex="-1"></a><span class="fu">### Publication years outside the window</span></span>
 <span id="cb8-464"><a href="#cb8-464" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-465"><a href="#cb8-465" aria-hidden="true" tabindex="-1"></a>The queries filter on 2015–2024, but a few records carry publication year 2025 (typically</span>
-<span id="cb8-466"><a href="#cb8-466" aria-hidden="true" tabindex="-1"></a>early-access articles). In <span class="in">`scripts/04_build_M.R`</span>, records dated <span class="in">`2025`</span> are recoded to</span>
+<span id="cb8-466"><a href="#cb8-466" aria-hidden="true" tabindex="-1"></a>early-access articles). In <span class="in">`scripts/04_build.R`</span>, records dated <span class="in">`2025`</span> are recoded to</span>
 <span id="cb8-467"><a href="#cb8-467" aria-hidden="true" tabindex="-1"></a><span class="in">`2024`</span> so the analysis covers the 2015–2024 window without truncation, while <span class="in">`dataset_final.csv`</span></span>
 <span id="cb8-468"><a href="#cb8-468" aria-hidden="true" tabindex="-1"></a>preserves the original year.</span>
 <span id="cb8-469"><a href="#cb8-469" aria-hidden="true" tabindex="-1"></a></span>

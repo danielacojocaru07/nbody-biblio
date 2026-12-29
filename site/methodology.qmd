@@ -52,7 +52,7 @@ Two complementary queries were built from these dimensions:
 ### Boundaries applied in the queries
 
 - **Period:** 2015–2024 in the query filters. A small number of records carry publication year
-  2025 and are recoded to 2024 in `04_build_M.R` (see [data preparation](#data-preparation)).
+  2025 and are recoded to 2024 in `04_build.R` (see [data preparation](#data-preparation)).
 - **Document types:** journal articles, conference papers and reviews
   (Scopus `ar`/`cp`/`re`; WoS *Article*, *Review*, *Proceedings Paper*; OpenAlex `article`,
   `review`).
@@ -441,7 +441,7 @@ and `EI` fields.
 
 ### Curation in OpenRefine
 
-`scripts/02_openrefine_apply.R` applies the operation history in `openrefine/operations.json` and
+`scripts/02_openrefine_apply.R` applies the operation history in `scripts/operations.json` and
 writes `data/curated/dataset_refined.tsv`. The history normalises the case, hyphenation and
 selected spelling, plural and acronym variants of keywords, rewrites author names as surname and
 initials, and harmonises common institution words and country names.
@@ -451,13 +451,13 @@ initials, and harmonises common institution words and country names.
 `scripts/03_convert_to_wos.R` writes the curated table in the Web of Science plain-text format
 (`data/curated/savedrecs.txt`). It also rewrites Scopus cited references into the Web of Science
 layout; about 15% of those strings cannot be rewritten and are kept. OpenAlex affiliations are
-left out. `scripts/04_build_M.R` imports the file with `convert2df()`, normalises document types,
+left out. `scripts/04_build.R` imports the file with `convert2df()`, normalises document types,
 drops records without author, title or year, and saves `dataset_final.RData`.
 
 ### Publication years outside the window
 
 The queries filter on 2015–2024, but a few records carry publication year 2025 (typically
-early-access articles). In `scripts/04_build_M.R`, records dated `2025` are recoded to
+early-access articles). In `scripts/04_build.R`, records dated `2025` are recoded to
 `2024` so the analysis covers the 2015–2024 window without truncation, while `dataset_final.csv`
 preserves the original year.
 
