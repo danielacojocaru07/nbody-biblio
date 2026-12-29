@@ -57,9 +57,10 @@ perspectives.
 flowchart TD
     A["Research scope and search strategy<br/>A: physical priors · G: relational models · S: dynamical systems"] --> B["Bibliographic retrieval<br/>Scopus · Web of Science · OpenAlex"]
     B --> C["Corpus construction and preparation"]
-    C --> D["Metadata quality assessment<br/>missing fields · lexical ambiguity"]
-    C --> E["Descriptive and citation analysis<br/>production · sources · authors · impact"]
-    C --> F["Structural and thematic analysis<br/>co-citation · co-word · MCA · trend topics"]
+    C --> H["Curation and conversion<br/>OpenRefine · WoS plain text"]
+    H --> D["Metadata quality assessment<br/>missing fields · lexical ambiguity"]
+    H --> E["Descriptive and citation analysis<br/>production · sources · authors · impact"]
+    H --> F["Structural and thematic analysis<br/>co-citation · co-word · MCA · trend topics"]
     E --> G["Integrated synthesis<br/>research directions · foundational publications · opportunities"]
     F --> G
 ```
@@ -74,23 +75,24 @@ flowchart TD
 | **Search date** | November 2026 |
 | **Raw records retrieved** | `r format(n_raw, big.mark = ",")` |
 | **Duplicates removed** | `r format(n_raw - n_final, big.mark = ",")` |
-| **Unique documents analysed** | **`r format(n_final, big.mark = ",")`** |
-| **Publication sources** | 511 |
-| **Authors** | 2,738 |
-| **Cited references** | 31,858 |
-| **Author keywords / Keywords Plus** | 2,592 / 3,747 |
+| **Unique documents** | **`r format(n_final, big.mark = ",")`** |
+| **Documents in the analysis** | 969 (one record has no title) |
+| **Publication sources** | 509 |
+| **Authors** | 2,494 |
+| **Cited references** | 20,326 |
+| **Author keywords / Keywords Plus** | 2,540 / 2,308 |
 | **Average co-authors per document** | 3.34 |
-| **International co-authorship** | 27.73% |
-| **Average citations per document** | 14.23 |
+| **International co-authorship** | 23.32% |
+| **Average citations per document** | 14.24 |
 
 *Records, duplicates and unique documents are computed directly from the data files when the
-site is built; `scripts/03_figures_tables.R` writes the full `bibliometrix` summary tables to
+site is built; `scripts/05_analysis.R` writes the full `bibliometrix` summary tables to
 `site/tables/` (see [Reproducibility](reproducibility.qmd)).*
 
 ```{r}
 #| label: tbl-year
 #| echo: false
-#| tbl-cap: "Documents per publication year (2015–2024)"
+#| tbl-cap: "Unique records per publication year, before the analysis filter (2015–2024)"
 knitr::kable(
   data.frame(Year = names(by_year), Documents = as.integer(by_year)),
   format.args = list(big.mark = ",")
@@ -100,7 +102,7 @@ knitr::kable(
 ::: {.callout-warning}
 ## Read the corpus with care
 - **Early-access year recoding.** A small number of records carry a 2025 volume year in the raw
-  exports and are recoded to 2024 in `scripts/02_run_analysis.R` so the 2015–2024 study window is
+  exports and are recoded to 2024 in `scripts/04_build_M.R` so the 2015–2024 study window is
   not truncated.
 - **Lexical ambiguity.** *Hamiltonian graph*, *Hamiltonian cycle* and *Hamiltonian system*
   denote different concepts in graph theory and in classical mechanics. Part of the corpus is
@@ -110,8 +112,7 @@ knitr::kable(
   author keywords for 17.73%.
 :::
 
-Document types: 667 journal articles, 107 preprints, 104 conference papers, 82 proceedings
-papers, 6 reviews and 4 records with combined article categories.
+Document types in the analysis: 670 articles, 186 conference papers, 107 preprints and 6 reviews.
 
 ## Navigate the site
 
@@ -121,14 +122,12 @@ papers, 6 reviews and 4 records with combined article categories.
 | [Results](results.qmd) | Development, sources and communities, intellectual and conceptual structure, synthesis |
 | [Reproducibility](reproducibility.qmd) | Environment, step-by-step script documentation and expected values |
 
-## Reproduce in three commands
+## Reproduce
 
-Run from the repository root:
+Start OpenRefine, then run from the repository root:
 
 ```bash
-Rscript scripts/01_prepare_dataset.R   # merge Q1+Q2, harmonise schemas, de-duplicate
-Rscript scripts/02_run_analysis.R      # build the bibliometrix object (M) and summary
-Rscript scripts/03_figures_tables.R    # figures and tables used by the Results page
+Rscript run_all.R
 ```
 
 Input: the raw exports in `data/raw/`. Output: `data/processed/dataset_final.csv` and

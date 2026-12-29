@@ -192,7 +192,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link" data-scroll-target="#data-preparation">4. Data preparation</a>
   <ul class="collapse">
   <li><a href="#field-harmonisation" id="toc-field-harmonisation" class="nav-link" data-scroll-target="#field-harmonisation">Merging and field harmonisation</a></li>
-  <li><a href="#from-csv-to-a-bibliometrix-object" id="toc-from-csv-to-a-bibliometrix-object" class="nav-link" data-scroll-target="#from-csv-to-a-bibliometrix-object">From CSV to a <code>bibliometrix</code> object</a></li>
+  <li><a href="#curation-in-openrefine" id="toc-curation-in-openrefine" class="nav-link" data-scroll-target="#curation-in-openrefine">Curation in OpenRefine</a></li>
+  <li><a href="#conversion-and-import" id="toc-conversion-and-import" class="nav-link" data-scroll-target="#conversion-and-import">Conversion and import</a></li>
   <li><a href="#publication-years-outside-the-window" id="toc-publication-years-outside-the-window" class="nav-link" data-scroll-target="#publication-years-outside-the-window">Publication years outside the window</a></li>
   <li><a href="#analysis-parameters" id="toc-analysis-parameters" class="nav-link" data-scroll-target="#analysis-parameters">Analysis parameters</a></li>
   </ul></li>
@@ -319,7 +320,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="boundaries-applied-in-the-queries" class="level3">
 <h3 class="anchored" data-anchor-id="boundaries-applied-in-the-queries">Boundaries applied in the queries</h3>
 <ul>
-<li><strong>Period:</strong> 2015–2024 in the query filters. A small number of records carry publication year 2025 and are recoded to 2024 in <code>02_run_analysis.R</code> (see <a href="#data-preparation">data preparation</a>).</li>
+<li><strong>Period:</strong> 2015–2024 in the query filters. A small number of records carry publication year 2025 and are recoded to 2024 in <code>04_build_M.R</code> (see <a href="#data-preparation">data preparation</a>).</li>
 <li><strong>Document types:</strong> journal articles, conference papers and reviews (Scopus <code>ar</code>/<code>cp</code>/<code>re</code>; WoS <em>Article</em>, <em>Review</em>, <em>Proceedings Paper</em>; OpenAlex <code>article</code>, <code>review</code>).</li>
 <li><strong>Preprints (documented deviation):</strong> OpenAlex queries also include <code>preprint</code>, because key literature (e.g.&nbsp;Hamiltonian Neural Networks, Symplectic ODE-Net) circulates primarily as arXiv records, which Scopus and WoS do not index.</li>
 <li><strong>Language:</strong> no language filter.</li>
@@ -688,7 +689,7 @@ type:article|review|preprint</code></pre>
     T --&gt; D["Duplicates removed (DOI / title)&lt;br/&gt;n = 883"]
     D --&gt; U["Unique records&lt;br/&gt;n = 970"]
     U --&gt; SC["Title/abstract screening&lt;br/&gt;not performed (n excluded = 0)"]
-    SC --&gt; I["Records analysed&lt;br/&gt;n = 970"]
+    SC --&gt; I["Records analysed&lt;br/&gt;n = 969 (one without title)"]
 
     style ID fill:#f8fafc,stroke:#94a3b8,stroke-width:1.5px,color:#1e293b
     style S fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
@@ -956,27 +957,21 @@ Table&nbsp;1: Records at each stage, computed from the data files
 </table>
 <p>The remaining fields (full author names, publisher, ISSN, open-access status, language) are mapped in the same way; see the script for the complete list. For WoS, ISSN combines the <code>SN</code> and <code>EI</code> fields.</p>
 </section>
-<section id="from-csv-to-a-bibliometrix-object" class="level3">
-<h3 class="anchored" data-anchor-id="from-csv-to-a-bibliometrix-object">From CSV to a <code>bibliometrix</code> object</h3>
-<p><code>scripts/02_run_analysis.R</code> converts <code>dataset_final.csv</code> into the data frame <code>M</code> expected by <code>bibliometrix</code>, using WoS field tags:</p>
-<ul>
-<li><strong>Authors:</strong> OpenAlex “First Last” names are converted to <code>LAST F</code> form; Scopus and WoS names are reduced to upper-case initials-style form, so the same person has the same label across sources. This is an approximation: different people sharing a surname and initial are merged, and one person listed under different spellings is split.</li>
-<li><strong>Document types:</strong> labels are normalised to <code>ARTICLE</code>, <code>REVIEW</code>, <code>PREPRINT</code> or <code>CONFERENCE PAPER</code>.</li>
-<li><strong>Keywords:</strong> author keywords (<code>DE</code>) and Keywords Plus (<code>ID</code>) are upper-cased and de-duplicated within each record.</li>
-<li><strong>Text fields</strong> (title, source, abstract, references, affiliations, DOI) are upper-cased with empty strings set to missing.</li>
-<li><strong>OpenAlex affiliations</strong> are set to missing, because they are not in the format <code>bibliometrix</code> expects for institution and country extraction.</li>
-<li><strong>Reference count</strong> <code>NR</code> is computed from the number of <code>;</code>-separated cited references.</li>
-<li><strong>Eligibility for analysis:</strong> records without author, title or year are dropped.</li>
-<li><strong>Short reference</strong> <code>SR</code> is generated with <code>metaTagExtraction()</code>, and the object is saved as <code>dataset_final.RData</code> with <code>DB = "ISI"</code>.</li>
-</ul>
+<section id="curation-in-openrefine" class="level3">
+<h3 class="anchored" data-anchor-id="curation-in-openrefine">Curation in OpenRefine</h3>
+<p><code>scripts/02_openrefine_apply.R</code> applies the operation history in <code>openrefine/operations.json</code> and writes <code>data/curated/dataset_refined.tsv</code>. The history normalises the case, hyphenation and selected spelling, plural and acronym variants of keywords, rewrites author names as surname and initials, and harmonises common institution words and country names.</p>
+</section>
+<section id="conversion-and-import" class="level3">
+<h3 class="anchored" data-anchor-id="conversion-and-import">Conversion and import</h3>
+<p><code>scripts/03_convert_to_wos.R</code> writes the curated table in the Web of Science plain-text format (<code>data/curated/savedrecs.txt</code>). It also rewrites Scopus cited references into the Web of Science layout; about 15% of those strings cannot be rewritten and are kept. OpenAlex affiliations are left out. <code>scripts/04_build_M.R</code> imports the file with <code>convert2df()</code>, normalises document types, drops records without author, title or year, and saves <code>dataset_final.RData</code>.</p>
 </section>
 <section id="publication-years-outside-the-window" class="level3">
 <h3 class="anchored" data-anchor-id="publication-years-outside-the-window">Publication years outside the window</h3>
-<p>The queries filter on 2015–2024, but a few records carry publication year 2025 (typically early-access articles). In <code>scripts/02_run_analysis.R</code>, records dated <code>2025</code> are recoded to <code>2024</code> so the analysis covers the 2015–2024 window without truncation, while <code>dataset_final.csv</code> preserves the original year.</p>
+<p>The queries filter on 2015–2024, but a few records carry publication year 2025 (typically early-access articles). In <code>scripts/04_build_M.R</code>, records dated <code>2025</code> are recoded to <code>2024</code> so the analysis covers the 2015–2024 window without truncation, while <code>dataset_final.csv</code> preserves the original year.</p>
 </section>
 <section id="analysis-parameters" class="level3">
 <h3 class="anchored" data-anchor-id="analysis-parameters">Analysis parameters</h3>
-<p><code>scripts/03_figures_tables.R</code> fixes the random seed (<code>set.seed(2026)</code>), because network layouts and clustering are stochastic, and sets these parameters:</p>
+<p><code>scripts/05_analysis.R</code> fixes the random seed (<code>set.seed(2026)</code>), because network layouts and clustering are stochastic, and sets these parameters:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -999,12 +994,12 @@ Table&nbsp;1: Records at each stage, computed from the data files
 <tr class="even">
 <td>Co-citation network</td>
 <td><code>biblioNetwork</code> + <code>networkPlot</code></td>
-<td>50 nodes, Fruchterman–Reingold layout</td>
+<td>25 nodes, Fruchterman–Reingold layout</td>
 </tr>
 <tr class="odd">
 <td>Keyword co-occurrence network</td>
 <td><code>biblioNetwork</code> + <code>networkPlot</code></td>
-<td>60 nodes, association normalisation</td>
+<td>30 nodes, association normalisation</td>
 </tr>
 <tr class="even">
 <td>Thematic map</td>
@@ -1175,12 +1170,12 @@ Table&nbsp;2: Missing values by field (% of records)
 </tr>
 </tbody>
 </table>
-<p>Each dimension is implemented in <code>scripts/03_figures_tables.R</code> (parameters in <a href="#analysis-parameters">Analysis parameters</a>); the resulting figures and tables are shown on the <a href="./results.html">Main findings</a> page.</p>
+<p>Each dimension is implemented in <code>scripts/05_analysis.R</code> (parameters in <a href="#analysis-parameters">Analysis parameters</a>); the resulting figures and tables are shown on the <a href="./results.html">Main findings</a> page.</p>
 <p>Bibliometric indicators alone cannot establish that a methodological combination has <em>not</em> been studied; any research gap flagged by this analysis has to be confirmed by reading the relevant publications.</p>
 </section>
 <section id="software" class="level2">
 <h2 class="anchored" data-anchor-id="software">7. Software</h2>
-<p>All processing is done in <strong>R</strong>. Data preparation uses <code>jsonlite</code> and <code>dplyr</code>; the bibliometric analysis uses <code>bibliometrix</code> (with <code>ggplot2</code> and <code>tidyr</code> for the figures); the site is built with <strong>Quarto</strong> and <code>knitr</code>. The three scripts are run in order (01 → 02 → 03). Exact versions and the locked environment are on the <a href="./reproducibility.html">Reproducibility</a> page, and the package versions used for the figures are saved in <code>site/tables/session_info.txt</code>.</p>
+<p>All processing is done in <strong>R</strong>. Data preparation uses <code>jsonlite</code> and <code>dplyr</code>; the bibliometric analysis uses <code>bibliometrix</code> (with <code>ggplot2</code> and <code>tidyr</code> for the figures); the site is built with <strong>Quarto</strong> and <code>knitr</code>. Keywords, author names and institutions are curated in <strong>OpenRefine</strong>. <code>run_all.R</code> runs the five scripts in order (01 → 05). Requirements are on the <a href="./reproducibility.html">Reproducibility</a> page, and the package versions used for the figures are saved in <code>site/tables/session_info.txt</code>.</p>
 
 
 <!-- -->
@@ -1769,7 +1764,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Boundaries applied in the queries</span></span>
 <span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Period:** 2015–2024 in the query filters. A small number of records carry publication year</span>
-<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>  2025 and are recoded to 2024 in <span class="in">`02_run_analysis.R`</span> (see <span class="co">[</span><span class="ot">data preparation</span><span class="co">](#data-preparation)</span>).</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>  2025 and are recoded to 2024 in <span class="in">`04_build_M.R`</span> (see <span class="co">[</span><span class="ot">data preparation</span><span class="co">](#data-preparation)</span>).</span>
 <span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Document types:** journal articles, conference papers and reviews</span>
 <span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>  (Scopus <span class="in">`ar`</span>/<span class="in">`cp`</span>/<span class="in">`re`</span>; WoS *Article*, *Review*, *Proceedings Paper*; OpenAlex <span class="in">`article`</span>,</span>
 <span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>  <span class="in">`review`</span>).</span>
@@ -2050,7 +2045,7 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-337"><a href="#cb8-337" aria-hidden="true" tabindex="-1"></a>    T --&gt; D[<span class="ot">"</span><span class="st">Duplicates removed (DOI / title)&lt;br/&gt;n = 883</span><span class="ot">"</span>]</span>
 <span id="cb8-338"><a href="#cb8-338" aria-hidden="true" tabindex="-1"></a>    D --&gt; U[<span class="ot">"</span><span class="st">Unique records&lt;br/&gt;n = 970</span><span class="ot">"</span>]</span>
 <span id="cb8-339"><a href="#cb8-339" aria-hidden="true" tabindex="-1"></a>    U --&gt; SC[<span class="ot">"</span><span class="st">Title/abstract screening&lt;br/&gt;not performed (n excluded = 0)</span><span class="ot">"</span>]</span>
-<span id="cb8-340"><a href="#cb8-340" aria-hidden="true" tabindex="-1"></a>    SC --&gt; I[<span class="ot">"</span><span class="st">Records analysed&lt;br/&gt;n = 970</span><span class="ot">"</span>]</span>
+<span id="cb8-340"><a href="#cb8-340" aria-hidden="true" tabindex="-1"></a>    SC --&gt; I[<span class="ot">"</span><span class="st">Records analysed&lt;br/&gt;n = 969 (one without title)</span><span class="ot">"</span>]</span>
 <span id="cb8-341"><a href="#cb8-341" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-342"><a href="#cb8-342" aria-hidden="true" tabindex="-1"></a>    style ID fill:<span class="co">#f8fafc,stroke:#94a3b8,stroke-width:1.5px,color:#1e293b</span></span>
 <span id="cb8-343"><a href="#cb8-343" aria-hidden="true" tabindex="-1"></a>    style S fill:<span class="co">#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a</span></span>
@@ -2156,118 +2151,111 @@ Table&nbsp;2: Missing values by field (% of records)
 <span id="cb8-445"><a href="#cb8-445" aria-hidden="true" tabindex="-1"></a>mapped in the same way; see the script for the complete list. For WoS, ISSN combines the <span class="in">`SN`</span></span>
 <span id="cb8-446"><a href="#cb8-446" aria-hidden="true" tabindex="-1"></a>and <span class="in">`EI`</span> fields.</span>
 <span id="cb8-447"><a href="#cb8-447" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-448"><a href="#cb8-448" aria-hidden="true" tabindex="-1"></a><span class="fu">### From CSV to a `bibliometrix` object</span></span>
+<span id="cb8-448"><a href="#cb8-448" aria-hidden="true" tabindex="-1"></a><span class="fu">### Curation in OpenRefine</span></span>
 <span id="cb8-449"><a href="#cb8-449" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-450"><a href="#cb8-450" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/02_run_analysis.R`</span> converts <span class="in">`dataset_final.csv`</span> into the data frame <span class="in">`M`</span> expected by</span>
-<span id="cb8-451"><a href="#cb8-451" aria-hidden="true" tabindex="-1"></a><span class="in">`bibliometrix`</span>, using WoS field tags:</span>
-<span id="cb8-452"><a href="#cb8-452" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-453"><a href="#cb8-453" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Authors:** OpenAlex "First Last" names are converted to <span class="in">`LAST F`</span> form; Scopus and WoS names</span>
-<span id="cb8-454"><a href="#cb8-454" aria-hidden="true" tabindex="-1"></a>  are reduced to upper-case initials-style form, so the same person has the same label across</span>
-<span id="cb8-455"><a href="#cb8-455" aria-hidden="true" tabindex="-1"></a>  sources. This is an approximation: different people sharing a surname and initial are merged,</span>
-<span id="cb8-456"><a href="#cb8-456" aria-hidden="true" tabindex="-1"></a>  and one person listed under different spellings is split.</span>
-<span id="cb8-457"><a href="#cb8-457" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Document types:** labels are normalised to <span class="in">`ARTICLE`</span>, <span class="in">`REVIEW`</span>, <span class="in">`PREPRINT`</span> or</span>
-<span id="cb8-458"><a href="#cb8-458" aria-hidden="true" tabindex="-1"></a>  <span class="in">`CONFERENCE PAPER`</span>.</span>
-<span id="cb8-459"><a href="#cb8-459" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Keywords:** author keywords (<span class="in">`DE`</span>) and Keywords Plus (<span class="in">`ID`</span>) are upper-cased and</span>
-<span id="cb8-460"><a href="#cb8-460" aria-hidden="true" tabindex="-1"></a>  de-duplicated within each record.</span>
-<span id="cb8-461"><a href="#cb8-461" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Text fields** (title, source, abstract, references, affiliations, DOI) are upper-cased with</span>
-<span id="cb8-462"><a href="#cb8-462" aria-hidden="true" tabindex="-1"></a>  empty strings set to missing.</span>
-<span id="cb8-463"><a href="#cb8-463" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**OpenAlex affiliations** are set to missing, because they are not in the format</span>
-<span id="cb8-464"><a href="#cb8-464" aria-hidden="true" tabindex="-1"></a>  <span class="in">`bibliometrix`</span> expects for institution and country extraction.</span>
-<span id="cb8-465"><a href="#cb8-465" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Reference count** <span class="in">`NR`</span> is computed from the number of <span class="in">`;`</span>-separated cited references.</span>
-<span id="cb8-466"><a href="#cb8-466" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Eligibility for analysis:** records without author, title or year are dropped.</span>
-<span id="cb8-467"><a href="#cb8-467" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Short reference** <span class="in">`SR`</span> is generated with <span class="in">`metaTagExtraction()`</span>, and the object is saved as</span>
-<span id="cb8-468"><a href="#cb8-468" aria-hidden="true" tabindex="-1"></a>  <span class="in">`dataset_final.RData`</span> with <span class="in">`DB = "ISI"`</span>.</span>
+<span id="cb8-450"><a href="#cb8-450" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/02_openrefine_apply.R`</span> applies the operation history in <span class="in">`openrefine/operations.json`</span> and</span>
+<span id="cb8-451"><a href="#cb8-451" aria-hidden="true" tabindex="-1"></a>writes <span class="in">`data/curated/dataset_refined.tsv`</span>. The history normalises the case, hyphenation and</span>
+<span id="cb8-452"><a href="#cb8-452" aria-hidden="true" tabindex="-1"></a>selected spelling, plural and acronym variants of keywords, rewrites author names as surname and</span>
+<span id="cb8-453"><a href="#cb8-453" aria-hidden="true" tabindex="-1"></a>initials, and harmonises common institution words and country names.</span>
+<span id="cb8-454"><a href="#cb8-454" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-455"><a href="#cb8-455" aria-hidden="true" tabindex="-1"></a><span class="fu">### Conversion and import</span></span>
+<span id="cb8-456"><a href="#cb8-456" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-457"><a href="#cb8-457" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/03_convert_to_wos.R`</span> writes the curated table in the Web of Science plain-text format</span>
+<span id="cb8-458"><a href="#cb8-458" aria-hidden="true" tabindex="-1"></a>(<span class="in">`data/curated/savedrecs.txt`</span>). It also rewrites Scopus cited references into the Web of Science</span>
+<span id="cb8-459"><a href="#cb8-459" aria-hidden="true" tabindex="-1"></a>layout; about 15% of those strings cannot be rewritten and are kept. OpenAlex affiliations are</span>
+<span id="cb8-460"><a href="#cb8-460" aria-hidden="true" tabindex="-1"></a>left out. <span class="in">`scripts/04_build_M.R`</span> imports the file with <span class="in">`convert2df()`</span>, normalises document types,</span>
+<span id="cb8-461"><a href="#cb8-461" aria-hidden="true" tabindex="-1"></a>drops records without author, title or year, and saves <span class="in">`dataset_final.RData`</span>.</span>
+<span id="cb8-462"><a href="#cb8-462" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-463"><a href="#cb8-463" aria-hidden="true" tabindex="-1"></a><span class="fu">### Publication years outside the window</span></span>
+<span id="cb8-464"><a href="#cb8-464" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-465"><a href="#cb8-465" aria-hidden="true" tabindex="-1"></a>The queries filter on 2015–2024, but a few records carry publication year 2025 (typically</span>
+<span id="cb8-466"><a href="#cb8-466" aria-hidden="true" tabindex="-1"></a>early-access articles). In <span class="in">`scripts/04_build_M.R`</span>, records dated <span class="in">`2025`</span> are recoded to</span>
+<span id="cb8-467"><a href="#cb8-467" aria-hidden="true" tabindex="-1"></a><span class="in">`2024`</span> so the analysis covers the 2015–2024 window without truncation, while <span class="in">`dataset_final.csv`</span></span>
+<span id="cb8-468"><a href="#cb8-468" aria-hidden="true" tabindex="-1"></a>preserves the original year.</span>
 <span id="cb8-469"><a href="#cb8-469" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-470"><a href="#cb8-470" aria-hidden="true" tabindex="-1"></a><span class="fu">### Publication years outside the window</span></span>
+<span id="cb8-470"><a href="#cb8-470" aria-hidden="true" tabindex="-1"></a><span class="fu">### Analysis parameters {#analysis-parameters}</span></span>
 <span id="cb8-471"><a href="#cb8-471" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-472"><a href="#cb8-472" aria-hidden="true" tabindex="-1"></a>The queries filter on 2015–2024, but a few records carry publication year 2025 (typically</span>
-<span id="cb8-473"><a href="#cb8-473" aria-hidden="true" tabindex="-1"></a>early-access articles). In <span class="in">`scripts/02_run_analysis.R`</span>, records dated <span class="in">`2025`</span> are recoded to</span>
-<span id="cb8-474"><a href="#cb8-474" aria-hidden="true" tabindex="-1"></a><span class="in">`2024`</span> so the analysis covers the 2015–2024 window without truncation, while <span class="in">`dataset_final.csv`</span></span>
-<span id="cb8-475"><a href="#cb8-475" aria-hidden="true" tabindex="-1"></a>preserves the original year.</span>
-<span id="cb8-476"><a href="#cb8-476" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-477"><a href="#cb8-477" aria-hidden="true" tabindex="-1"></a><span class="fu">### Analysis parameters {#analysis-parameters}</span></span>
-<span id="cb8-478"><a href="#cb8-478" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-479"><a href="#cb8-479" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/03_figures_tables.R`</span> fixes the random seed (<span class="in">`set.seed(2026)`</span>), because network layouts</span>
-<span id="cb8-480"><a href="#cb8-480" aria-hidden="true" tabindex="-1"></a>and clustering are stochastic, and sets these parameters:</span>
-<span id="cb8-481"><a href="#cb8-481" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-482"><a href="#cb8-482" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Analysis <span class="pp">|</span> Function <span class="pp">|</span> Main parameters <span class="pp">|</span></span>
-<span id="cb8-483"><a href="#cb8-483" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
-<span id="cb8-484"><a href="#cb8-484" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Keyword field <span class="pp">|</span> merged author keywords + Keywords Plus <span class="pp">|</span> duplicates removed within each record <span class="pp">|</span></span>
-<span id="cb8-485"><a href="#cb8-485" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Co-citation network <span class="pp">|</span> <span class="in">`biblioNetwork`</span> + <span class="in">`networkPlot`</span> <span class="pp">|</span> 50 nodes, Fruchterman–Reingold layout <span class="pp">|</span></span>
-<span id="cb8-486"><a href="#cb8-486" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Keyword co-occurrence network <span class="pp">|</span> <span class="in">`biblioNetwork`</span> + <span class="in">`networkPlot`</span> <span class="pp">|</span> 60 nodes, association normalisation <span class="pp">|</span></span>
-<span id="cb8-487"><a href="#cb8-487" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Thematic map <span class="pp">|</span> <span class="in">`thematicMap`</span> <span class="pp">|</span> 250 terms, minimum frequency 5, no stemming, Louvain clustering <span class="pp">|</span></span>
-<span id="cb8-488"><a href="#cb8-488" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Factorial analysis <span class="pp">|</span> <span class="in">`conceptualStructure`</span> <span class="pp">|</span> MCA, minimum degree 5, automatic number of clusters (max 5) <span class="pp">|</span></span>
-<span id="cb8-489"><a href="#cb8-489" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Trend topics <span class="pp">|</span> <span class="in">`fieldByYear`</span> <span class="pp">|</span> 2015–2024 (or available years in <span class="in">`M`</span>), minimum frequency 5, 3 items per year <span class="pp">|</span></span>
-<span id="cb8-490"><a href="#cb8-490" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Source impact <span class="pp">|</span> <span class="in">`Hindex`</span> <span class="pp">|</span> 50 most productive sources, top 10 by h-index shown <span class="pp">|</span></span>
-<span id="cb8-491"><a href="#cb8-491" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-492"><a href="#cb8-492" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Data quality assessment {#quality}</span></span>
-<span id="cb8-493"><a href="#cb8-493" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-494"><a href="#cb8-494" aria-hidden="true" tabindex="-1"></a>Before interpreting any indicator, field completeness was assessed for the 970 records.</span>
-<span id="cb8-495"><a href="#cb8-495" aria-hidden="true" tabindex="-1"></a>Document type, publication year and citation count are available for every record; the other</span>
-<span id="cb8-496"><a href="#cb8-496" aria-hidden="true" tabindex="-1"></a>fields are incomplete.</span>
-<span id="cb8-497"><a href="#cb8-497" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-500"><a href="#cb8-500" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-501"><a href="#cb8-501" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-missing</span></span>
-<span id="cb8-502"><a href="#cb8-502" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb8-503"><a href="#cb8-503" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Missing values by field (% of records)"</span></span>
-<span id="cb8-504"><a href="#cb8-504" aria-hidden="true" tabindex="-1"></a>fields <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"DOI"</span>, <span class="st">"Abstract"</span>, <span class="st">"Keywords"</span>, <span class="st">"Keywords_Plus"</span>, <span class="st">"Affiliations"</span>,</span>
-<span id="cb8-505"><a href="#cb8-505" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Corresponding_Author"</span>, <span class="st">"Cited_References"</span>, <span class="st">"Subject_Categories"</span>)</span>
-<span id="cb8-506"><a href="#cb8-506" aria-hidden="true" tabindex="-1"></a>pct_missing <span class="ot">&lt;-</span> <span class="cf">function</span>(d) <span class="fu">sapply</span>(fields, <span class="cf">function</span>(f) <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(<span class="fu">is.na</span>(d[[f]])), <span class="dv">2</span>))</span>
-<span id="cb8-507"><a href="#cb8-507" aria-hidden="true" tabindex="-1"></a>miss <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb8-508"><a href="#cb8-508" aria-hidden="true" tabindex="-1"></a>  <span class="at">Field =</span> fields,</span>
-<span id="cb8-509"><a href="#cb8-509" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">All records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct_missing</span>(df),</span>
-<span id="cb8-510"><a href="#cb8-510" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb8-511"><a href="#cb8-511" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-512"><a href="#cb8-512" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (s <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"Web of Science"</span>, <span class="st">"Scopus"</span>, <span class="st">"OpenAlex"</span>)) {</span>
-<span id="cb8-513"><a href="#cb8-513" aria-hidden="true" tabindex="-1"></a>  miss[[s]] <span class="ot">&lt;-</span> <span class="fu">pct_missing</span>(df[df<span class="sc">$</span>Source_Database <span class="sc">==</span> s, ])</span>
-<span id="cb8-514"><a href="#cb8-514" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb8-515"><a href="#cb8-515" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(miss) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb8-516"><a href="#cb8-516" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(miss, <span class="at">digits =</span> <span class="dv">2</span>)</span>
-<span id="cb8-517"><a href="#cb8-517" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-518"><a href="#cb8-518" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-519"><a href="#cb8-519" aria-hidden="true" tabindex="-1"></a>Two practical consequences follow.</span>
-<span id="cb8-520"><a href="#cb8-520" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-521"><a href="#cb8-521" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Missingness is largely structural, not random.** Fields such as abstracts, cited references</span>
-<span id="cb8-522"><a href="#cb8-522" aria-hidden="true" tabindex="-1"></a>  and Keywords Plus are missing mainly for the sources that do not export them. Co-citation</span>
-<span id="cb8-523"><a href="#cb8-523" aria-hidden="true" tabindex="-1"></a>  analysis, keyword analysis and subject classification therefore rest on subsets of the</span>
-<span id="cb8-524"><a href="#cb8-524" aria-hidden="true" tabindex="-1"></a>  corpus, and results from them describe the records that carry the field.</span>
-<span id="cb8-525"><a href="#cb8-525" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Lexical ambiguity.** *Hamiltonian graph*, *Hamiltonian cycle* and *Hamiltonian system*</span>
-<span id="cb8-526"><a href="#cb8-526" aria-hidden="true" tabindex="-1"></a>  denote different concepts in graph theory and in classical mechanics. Because no relevance</span>
-<span id="cb8-527"><a href="#cb8-527" aria-hidden="true" tabindex="-1"></a>  screening was applied, graph-theoretic records are present and inflate the frequency of these</span>
-<span id="cb8-528"><a href="#cb8-528" aria-hidden="true" tabindex="-1"></a>  terms. A high-frequency keyword is therefore not, on its own, evidence of activity in physical</span>
-<span id="cb8-529"><a href="#cb8-529" aria-hidden="true" tabindex="-1"></a>  or computational dynamics, and the keyword and thematic analyses are interpreted with this in</span>
-<span id="cb8-530"><a href="#cb8-530" aria-hidden="true" tabindex="-1"></a>  mind.</span>
-<span id="cb8-531"><a href="#cb8-531" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-532"><a href="#cb8-532" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Analysis plan</span></span>
-<span id="cb8-533"><a href="#cb8-533" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-534"><a href="#cb8-534" aria-hidden="true" tabindex="-1"></a>The analysis combines descriptive, relational and synthesis-oriented perspectives, organised by</span>
-<span id="cb8-535"><a href="#cb8-535" aria-hidden="true" tabindex="-1"></a>the research questions on the <span class="co">[</span><span class="ot">Home</span><span class="co">](index.qmd)</span> page.</span>
-<span id="cb8-536"><a href="#cb8-536" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-537"><a href="#cb8-537" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Dimension <span class="pp">|</span> Research question <span class="pp">|</span> Indicators and methods <span class="pp">|</span></span>
-<span id="cb8-538"><a href="#cb8-538" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
-<span id="cb8-539"><a href="#cb8-539" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Scientific production and development** <span class="pp">|</span> RQ1 <span class="pp">|</span> Annual production and growth rate, document types, citations per document and per publication cohort, authorship and collaboration indices <span class="pp">|</span></span>
-<span id="cb8-540"><a href="#cb8-540" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Sources and communities** <span class="pp">|</span> RQ2 <span class="pp">|</span> Source productivity and local impact (h-index), Bradford's law, authors, institutions, countries and international collaboration <span class="pp">|</span></span>
-<span id="cb8-541"><a href="#cb8-541" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Citation analysis and intellectual structure** <span class="pp">|</span> RQ2, RQ3 <span class="pp">|</span> Global and local citations, most locally cited references, co-citation network <span class="pp">|</span></span>
-<span id="cb8-542"><a href="#cb8-542" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Conceptual structure** <span class="pp">|</span> RQ4 <span class="pp">|</span> Keyword frequencies, keyword co-occurrence (co-word) network with centrality measures <span class="pp">|</span></span>
-<span id="cb8-543"><a href="#cb8-543" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Thematic mapping and factorial analysis** <span class="pp">|</span> RQ4 <span class="pp">|</span> Thematic map (centrality vs. density, Louvain clustering), Multiple Correspondence Analysis <span class="pp">|</span></span>
-<span id="cb8-544"><a href="#cb8-544" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Thematic evolution** <span class="pp">|</span> RQ4 <span class="pp">|</span> Trend topics: periods in which keywords become prominent <span class="pp">|</span></span>
-<span id="cb8-545"><a href="#cb8-545" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Integrated synthesis** <span class="pp">|</span> RQ5 <span class="pp">|</span> Cross-reading of the above to identify foundational publications, relevant venues and under-explored combinations of methods <span class="pp">|</span></span>
-<span id="cb8-546"><a href="#cb8-546" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-547"><a href="#cb8-547" aria-hidden="true" tabindex="-1"></a>Each dimension is implemented in <span class="in">`scripts/03_figures_tables.R`</span> (parameters in</span>
-<span id="cb8-548"><a href="#cb8-548" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Analysis parameters</span><span class="co">](#analysis-parameters)</span>); the resulting figures and tables are shown on the</span>
-<span id="cb8-549"><a href="#cb8-549" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Main findings</span><span class="co">](results.qmd)</span> page.</span>
-<span id="cb8-550"><a href="#cb8-550" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-551"><a href="#cb8-551" aria-hidden="true" tabindex="-1"></a>Bibliometric indicators alone cannot establish that a methodological combination has *not* been</span>
-<span id="cb8-552"><a href="#cb8-552" aria-hidden="true" tabindex="-1"></a>studied; any research gap flagged by this analysis has to be confirmed by reading the relevant</span>
-<span id="cb8-553"><a href="#cb8-553" aria-hidden="true" tabindex="-1"></a>publications.</span>
-<span id="cb8-554"><a href="#cb8-554" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-555"><a href="#cb8-555" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Software</span></span>
-<span id="cb8-556"><a href="#cb8-556" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-557"><a href="#cb8-557" aria-hidden="true" tabindex="-1"></a>All processing is done in **R**. Data preparation uses <span class="in">`jsonlite`</span> and <span class="in">`dplyr`</span>; the bibliometric</span>
-<span id="cb8-558"><a href="#cb8-558" aria-hidden="true" tabindex="-1"></a>analysis uses <span class="in">`bibliometrix`</span> (with <span class="in">`ggplot2`</span> and <span class="in">`tidyr`</span> for the figures); the site is built with</span>
-<span id="cb8-559"><a href="#cb8-559" aria-hidden="true" tabindex="-1"></a>**Quarto** and <span class="in">`knitr`</span>. The three scripts are run in order (01 → 02 → 03). Exact versions and the</span>
-<span id="cb8-560"><a href="#cb8-560" aria-hidden="true" tabindex="-1"></a>locked environment are on the <span class="co">[</span><span class="ot">Reproducibility</span><span class="co">](reproducibility.qmd)</span> page, and the package</span>
-<span id="cb8-561"><a href="#cb8-561" aria-hidden="true" tabindex="-1"></a>versions used for the figures are saved in <span class="in">`site/tables/session_info.txt`</span>.</span>
+<span id="cb8-472"><a href="#cb8-472" aria-hidden="true" tabindex="-1"></a><span class="in">`scripts/05_analysis.R`</span> fixes the random seed (<span class="in">`set.seed(2026)`</span>), because network layouts</span>
+<span id="cb8-473"><a href="#cb8-473" aria-hidden="true" tabindex="-1"></a>and clustering are stochastic, and sets these parameters:</span>
+<span id="cb8-474"><a href="#cb8-474" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-475"><a href="#cb8-475" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Analysis <span class="pp">|</span> Function <span class="pp">|</span> Main parameters <span class="pp">|</span></span>
+<span id="cb8-476"><a href="#cb8-476" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb8-477"><a href="#cb8-477" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Keyword field <span class="pp">|</span> merged author keywords + Keywords Plus <span class="pp">|</span> duplicates removed within each record <span class="pp">|</span></span>
+<span id="cb8-478"><a href="#cb8-478" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Co-citation network <span class="pp">|</span> <span class="in">`biblioNetwork`</span> + <span class="in">`networkPlot`</span> <span class="pp">|</span> 25 nodes, Fruchterman–Reingold layout <span class="pp">|</span></span>
+<span id="cb8-479"><a href="#cb8-479" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Keyword co-occurrence network <span class="pp">|</span> <span class="in">`biblioNetwork`</span> + <span class="in">`networkPlot`</span> <span class="pp">|</span> 30 nodes, association normalisation <span class="pp">|</span></span>
+<span id="cb8-480"><a href="#cb8-480" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Thematic map <span class="pp">|</span> <span class="in">`thematicMap`</span> <span class="pp">|</span> 250 terms, minimum frequency 5, no stemming, Louvain clustering <span class="pp">|</span></span>
+<span id="cb8-481"><a href="#cb8-481" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Factorial analysis <span class="pp">|</span> <span class="in">`conceptualStructure`</span> <span class="pp">|</span> MCA, minimum degree 5, automatic number of clusters (max 5) <span class="pp">|</span></span>
+<span id="cb8-482"><a href="#cb8-482" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Trend topics <span class="pp">|</span> <span class="in">`fieldByYear`</span> <span class="pp">|</span> 2015–2024 (or available years in <span class="in">`M`</span>), minimum frequency 5, 3 items per year <span class="pp">|</span></span>
+<span id="cb8-483"><a href="#cb8-483" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Source impact <span class="pp">|</span> <span class="in">`Hindex`</span> <span class="pp">|</span> 50 most productive sources, top 10 by h-index shown <span class="pp">|</span></span>
+<span id="cb8-484"><a href="#cb8-484" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-485"><a href="#cb8-485" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Data quality assessment {#quality}</span></span>
+<span id="cb8-486"><a href="#cb8-486" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-487"><a href="#cb8-487" aria-hidden="true" tabindex="-1"></a>Before interpreting any indicator, field completeness was assessed for the 970 records.</span>
+<span id="cb8-488"><a href="#cb8-488" aria-hidden="true" tabindex="-1"></a>Document type, publication year and citation count are available for every record; the other</span>
+<span id="cb8-489"><a href="#cb8-489" aria-hidden="true" tabindex="-1"></a>fields are incomplete.</span>
+<span id="cb8-490"><a href="#cb8-490" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-493"><a href="#cb8-493" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-494"><a href="#cb8-494" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-missing</span></span>
+<span id="cb8-495"><a href="#cb8-495" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-496"><a href="#cb8-496" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Missing values by field (% of records)"</span></span>
+<span id="cb8-497"><a href="#cb8-497" aria-hidden="true" tabindex="-1"></a>fields <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"DOI"</span>, <span class="st">"Abstract"</span>, <span class="st">"Keywords"</span>, <span class="st">"Keywords_Plus"</span>, <span class="st">"Affiliations"</span>,</span>
+<span id="cb8-498"><a href="#cb8-498" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Corresponding_Author"</span>, <span class="st">"Cited_References"</span>, <span class="st">"Subject_Categories"</span>)</span>
+<span id="cb8-499"><a href="#cb8-499" aria-hidden="true" tabindex="-1"></a>pct_missing <span class="ot">&lt;-</span> <span class="cf">function</span>(d) <span class="fu">sapply</span>(fields, <span class="cf">function</span>(f) <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(<span class="fu">is.na</span>(d[[f]])), <span class="dv">2</span>))</span>
+<span id="cb8-500"><a href="#cb8-500" aria-hidden="true" tabindex="-1"></a>miss <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-501"><a href="#cb8-501" aria-hidden="true" tabindex="-1"></a>  <span class="at">Field =</span> fields,</span>
+<span id="cb8-502"><a href="#cb8-502" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">All records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">pct_missing</span>(df),</span>
+<span id="cb8-503"><a href="#cb8-503" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb8-504"><a href="#cb8-504" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-505"><a href="#cb8-505" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (s <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"Web of Science"</span>, <span class="st">"Scopus"</span>, <span class="st">"OpenAlex"</span>)) {</span>
+<span id="cb8-506"><a href="#cb8-506" aria-hidden="true" tabindex="-1"></a>  miss[[s]] <span class="ot">&lt;-</span> <span class="fu">pct_missing</span>(df[df<span class="sc">$</span>Source_Database <span class="sc">==</span> s, ])</span>
+<span id="cb8-507"><a href="#cb8-507" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-508"><a href="#cb8-508" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(miss) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb8-509"><a href="#cb8-509" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(miss, <span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb8-510"><a href="#cb8-510" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-511"><a href="#cb8-511" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-512"><a href="#cb8-512" aria-hidden="true" tabindex="-1"></a>Two practical consequences follow.</span>
+<span id="cb8-513"><a href="#cb8-513" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-514"><a href="#cb8-514" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Missingness is largely structural, not random.** Fields such as abstracts, cited references</span>
+<span id="cb8-515"><a href="#cb8-515" aria-hidden="true" tabindex="-1"></a>  and Keywords Plus are missing mainly for the sources that do not export them. Co-citation</span>
+<span id="cb8-516"><a href="#cb8-516" aria-hidden="true" tabindex="-1"></a>  analysis, keyword analysis and subject classification therefore rest on subsets of the</span>
+<span id="cb8-517"><a href="#cb8-517" aria-hidden="true" tabindex="-1"></a>  corpus, and results from them describe the records that carry the field.</span>
+<span id="cb8-518"><a href="#cb8-518" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Lexical ambiguity.** *Hamiltonian graph*, *Hamiltonian cycle* and *Hamiltonian system*</span>
+<span id="cb8-519"><a href="#cb8-519" aria-hidden="true" tabindex="-1"></a>  denote different concepts in graph theory and in classical mechanics. Because no relevance</span>
+<span id="cb8-520"><a href="#cb8-520" aria-hidden="true" tabindex="-1"></a>  screening was applied, graph-theoretic records are present and inflate the frequency of these</span>
+<span id="cb8-521"><a href="#cb8-521" aria-hidden="true" tabindex="-1"></a>  terms. A high-frequency keyword is therefore not, on its own, evidence of activity in physical</span>
+<span id="cb8-522"><a href="#cb8-522" aria-hidden="true" tabindex="-1"></a>  or computational dynamics, and the keyword and thematic analyses are interpreted with this in</span>
+<span id="cb8-523"><a href="#cb8-523" aria-hidden="true" tabindex="-1"></a>  mind.</span>
+<span id="cb8-524"><a href="#cb8-524" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-525"><a href="#cb8-525" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Analysis plan</span></span>
+<span id="cb8-526"><a href="#cb8-526" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-527"><a href="#cb8-527" aria-hidden="true" tabindex="-1"></a>The analysis combines descriptive, relational and synthesis-oriented perspectives, organised by</span>
+<span id="cb8-528"><a href="#cb8-528" aria-hidden="true" tabindex="-1"></a>the research questions on the <span class="co">[</span><span class="ot">Home</span><span class="co">](index.qmd)</span> page.</span>
+<span id="cb8-529"><a href="#cb8-529" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-530"><a href="#cb8-530" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Dimension <span class="pp">|</span> Research question <span class="pp">|</span> Indicators and methods <span class="pp">|</span></span>
+<span id="cb8-531"><a href="#cb8-531" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb8-532"><a href="#cb8-532" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Scientific production and development** <span class="pp">|</span> RQ1 <span class="pp">|</span> Annual production and growth rate, document types, citations per document and per publication cohort, authorship and collaboration indices <span class="pp">|</span></span>
+<span id="cb8-533"><a href="#cb8-533" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Sources and communities** <span class="pp">|</span> RQ2 <span class="pp">|</span> Source productivity and local impact (h-index), Bradford's law, authors, institutions, countries and international collaboration <span class="pp">|</span></span>
+<span id="cb8-534"><a href="#cb8-534" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Citation analysis and intellectual structure** <span class="pp">|</span> RQ2, RQ3 <span class="pp">|</span> Global and local citations, most locally cited references, co-citation network <span class="pp">|</span></span>
+<span id="cb8-535"><a href="#cb8-535" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Conceptual structure** <span class="pp">|</span> RQ4 <span class="pp">|</span> Keyword frequencies, keyword co-occurrence (co-word) network with centrality measures <span class="pp">|</span></span>
+<span id="cb8-536"><a href="#cb8-536" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Thematic mapping and factorial analysis** <span class="pp">|</span> RQ4 <span class="pp">|</span> Thematic map (centrality vs. density, Louvain clustering), Multiple Correspondence Analysis <span class="pp">|</span></span>
+<span id="cb8-537"><a href="#cb8-537" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Thematic evolution** <span class="pp">|</span> RQ4 <span class="pp">|</span> Trend topics: periods in which keywords become prominent <span class="pp">|</span></span>
+<span id="cb8-538"><a href="#cb8-538" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Integrated synthesis** <span class="pp">|</span> RQ5 <span class="pp">|</span> Cross-reading of the above to identify foundational publications, relevant venues and under-explored combinations of methods <span class="pp">|</span></span>
+<span id="cb8-539"><a href="#cb8-539" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-540"><a href="#cb8-540" aria-hidden="true" tabindex="-1"></a>Each dimension is implemented in <span class="in">`scripts/05_analysis.R`</span> (parameters in</span>
+<span id="cb8-541"><a href="#cb8-541" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Analysis parameters</span><span class="co">](#analysis-parameters)</span>); the resulting figures and tables are shown on the</span>
+<span id="cb8-542"><a href="#cb8-542" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Main findings</span><span class="co">](results.qmd)</span> page.</span>
+<span id="cb8-543"><a href="#cb8-543" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-544"><a href="#cb8-544" aria-hidden="true" tabindex="-1"></a>Bibliometric indicators alone cannot establish that a methodological combination has *not* been</span>
+<span id="cb8-545"><a href="#cb8-545" aria-hidden="true" tabindex="-1"></a>studied; any research gap flagged by this analysis has to be confirmed by reading the relevant</span>
+<span id="cb8-546"><a href="#cb8-546" aria-hidden="true" tabindex="-1"></a>publications.</span>
+<span id="cb8-547"><a href="#cb8-547" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-548"><a href="#cb8-548" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Software</span></span>
+<span id="cb8-549"><a href="#cb8-549" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-550"><a href="#cb8-550" aria-hidden="true" tabindex="-1"></a>All processing is done in **R**. Data preparation uses <span class="in">`jsonlite`</span> and <span class="in">`dplyr`</span>; the bibliometric</span>
+<span id="cb8-551"><a href="#cb8-551" aria-hidden="true" tabindex="-1"></a>analysis uses <span class="in">`bibliometrix`</span> (with <span class="in">`ggplot2`</span> and <span class="in">`tidyr`</span> for the figures); the site is built with</span>
+<span id="cb8-552"><a href="#cb8-552" aria-hidden="true" tabindex="-1"></a>**Quarto** and `knitr`. Keywords, author names and institutions are curated in **OpenRefine**. <span class="in">`run_all.R`</span> runs the five</span>
+<span id="cb8-553"><a href="#cb8-553" aria-hidden="true" tabindex="-1"></a>scripts in order (01 → 05). Requirements are on the <span class="co">[</span><span class="ot">Reproducibility</span><span class="co">](reproducibility.qmd)</span> page, and the package</span>
+<span id="cb8-554"><a href="#cb8-554" aria-hidden="true" tabindex="-1"></a>versions used for the figures are saved in <span class="in">`site/tables/session_info.txt`</span>.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

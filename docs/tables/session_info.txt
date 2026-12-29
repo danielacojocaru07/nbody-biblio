@@ -34,7 +34,7 @@ loaded via a namespace (and not attached):
 [61] promises_1.5.0         httr_1.4.9             igraph_2.3.4           otel_0.3.0             qpdf_1.4.1            
 [66] cellranger_1.1.0       ragg_1.5.2             askpass_1.2.1          hms_1.1.4              openxlsx_4.2.9        
 [71] shiny_1.15.0           shinycssloaders_1.1.0  viridisLite_0.4.3      rlang_1.3.0            Rcpp_1.1.2            
-[76] xtable_1.8-8           glue_1.8.1             rstudioapi_0.19.0      jsonlite_2.0.0         plyr_1.8.9            
-[81] R6_2.6.1               systemfonts_1.3.4     
+[76] xtable_1.8-8           glue_1.8.1             jsonlite_2.0.0         plyr_1.8.9             R6_2.6.1              
+[81] systemfonts_1.3.4     
 
 bibliometrix 5.6.0

@@ -52,7 +52,7 @@ Two complementary queries were built from these dimensions:
 ### Boundaries applied in the queries
 
 - **Period:** 2015–2024 in the query filters. A small number of records carry publication year
-  2025 and are recoded to 2024 in `02_run_analysis.R` (see [data preparation](#data-preparation)).
+  2025 and are recoded to 2024 in `04_build_M.R` (see [data preparation](#data-preparation)).
 - **Document types:** journal articles, conference papers and reviews
   (Scopus `ar`/`cp`/`re`; WoS *Article*, *Review*, *Proceedings Paper*; OpenAlex `article`,
   `review`).
@@ -333,7 +333,7 @@ flowchart TD
     T --> D["Duplicates removed (DOI / title)<br/>n = 883"]
     D --> U["Unique records<br/>n = 970"]
     U --> SC["Title/abstract screening<br/>not performed (n excluded = 0)"]
-    SC --> I["Records analysed<br/>n = 970"]
+    SC --> I["Records analysed<br/>n = 969 (one without title)"]
 
     style ID fill:#f8fafc,stroke:#94a3b8,stroke-width:1.5px,color:#1e293b
     style S fill:#eef4fc,stroke:#64748b,stroke-width:1px,color:#1e3a8a
@@ -439,45 +439,38 @@ The remaining fields (full author names, publisher, ISSN, open-access status, la
 mapped in the same way; see the script for the complete list. For WoS, ISSN combines the `SN`
 and `EI` fields.
 
-### From CSV to a `bibliometrix` object
+### Curation in OpenRefine
 
-`scripts/02_run_analysis.R` converts `dataset_final.csv` into the data frame `M` expected by
-`bibliometrix`, using WoS field tags:
+`scripts/02_openrefine_apply.R` applies the operation history in `openrefine/operations.json` and
+writes `data/curated/dataset_refined.tsv`. The history normalises the case, hyphenation and
+selected spelling, plural and acronym variants of keywords, rewrites author names as surname and
+initials, and harmonises common institution words and country names.
 
-- **Authors:** OpenAlex "First Last" names are converted to `LAST F` form; Scopus and WoS names
-  are reduced to upper-case initials-style form, so the same person has the same label across
-  sources. This is an approximation: different people sharing a surname and initial are merged,
-  and one person listed under different spellings is split.
-- **Document types:** labels are normalised to `ARTICLE`, `REVIEW`, `PREPRINT` or
-  `CONFERENCE PAPER`.
-- **Keywords:** author keywords (`DE`) and Keywords Plus (`ID`) are upper-cased and
-  de-duplicated within each record.
-- **Text fields** (title, source, abstract, references, affiliations, DOI) are upper-cased with
-  empty strings set to missing.
-- **OpenAlex affiliations** are set to missing, because they are not in the format
-  `bibliometrix` expects for institution and country extraction.
-- **Reference count** `NR` is computed from the number of `;`-separated cited references.
-- **Eligibility for analysis:** records without author, title or year are dropped.
-- **Short reference** `SR` is generated with `metaTagExtraction()`, and the object is saved as
-  `dataset_final.RData` with `DB = "ISI"`.
+### Conversion and import
+
+`scripts/03_convert_to_wos.R` writes the curated table in the Web of Science plain-text format
+(`data/curated/savedrecs.txt`). It also rewrites Scopus cited references into the Web of Science
+layout; about 15% of those strings cannot be rewritten and are kept. OpenAlex affiliations are
+left out. `scripts/04_build_M.R` imports the file with `convert2df()`, normalises document types,
+drops records without author, title or year, and saves `dataset_final.RData`.
 
 ### Publication years outside the window
 
 The queries filter on 2015–2024, but a few records carry publication year 2025 (typically
-early-access articles). In `scripts/02_run_analysis.R`, records dated `2025` are recoded to
+early-access articles). In `scripts/04_build_M.R`, records dated `2025` are recoded to
 `2024` so the analysis covers the 2015–2024 window without truncation, while `dataset_final.csv`
 preserves the original year.
 
 ### Analysis parameters {#analysis-parameters}
 
-`scripts/03_figures_tables.R` fixes the random seed (`set.seed(2026)`), because network layouts
+`scripts/05_analysis.R` fixes the random seed (`set.seed(2026)`), because network layouts
 and clustering are stochastic, and sets these parameters:
 
 | Analysis | Function | Main parameters |
 |---|---|---|
 | Keyword field | merged author keywords + Keywords Plus | duplicates removed within each record |
-| Co-citation network | `biblioNetwork` + `networkPlot` | 50 nodes, Fruchterman–Reingold layout |
-| Keyword co-occurrence network | `biblioNetwork` + `networkPlot` | 60 nodes, association normalisation |
+| Co-citation network | `biblioNetwork` + `networkPlot` | 25 nodes, Fruchterman–Reingold layout |
+| Keyword co-occurrence network | `biblioNetwork` + `networkPlot` | 30 nodes, association normalisation |
 | Thematic map | `thematicMap` | 250 terms, minimum frequency 5, no stemming, Louvain clustering |
 | Factorial analysis | `conceptualStructure` | MCA, minimum degree 5, automatic number of clusters (max 5) |
 | Trend topics | `fieldByYear` | 2015–2024 (or available years in `M`), minimum frequency 5, 3 items per year |
@@ -536,7 +529,7 @@ the research questions on the [Home](index.qmd) page.
 | **Thematic evolution** | RQ4 | Trend topics: periods in which keywords become prominent |
 | **Integrated synthesis** | RQ5 | Cross-reading of the above to identify foundational publications, relevant venues and under-explored combinations of methods |
 
-Each dimension is implemented in `scripts/03_figures_tables.R` (parameters in
+Each dimension is implemented in `scripts/05_analysis.R` (parameters in
 [Analysis parameters](#analysis-parameters)); the resulting figures and tables are shown on the
 [Main findings](results.qmd) page.
 
@@ -548,6 +541,6 @@ publications.
 
 All processing is done in **R**. Data preparation uses `jsonlite` and `dplyr`; the bibliometric
 analysis uses `bibliometrix` (with `ggplot2` and `tidyr` for the figures); the site is built with
-**Quarto** and `knitr`. The three scripts are run in order (01 → 02 → 03). Exact versions and the
-locked environment are on the [Reproducibility](reproducibility.qmd) page, and the package
+**Quarto** and `knitr`. Keywords, author names and institutions are curated in **OpenRefine**. `run_all.R` runs the five
+scripts in order (01 → 05). Requirements are on the [Reproducibility](reproducibility.qmd) page, and the package
 versions used for the figures are saved in `site/tables/session_info.txt`.

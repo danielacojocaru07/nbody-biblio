@@ -177,15 +177,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#environment" id="toc-environment" class="nav-link" data-scroll-target="#environment">3. Environment</a>
   <ul class="collapse">
   <li><a href="#requirements" id="toc-requirements" class="nav-link" data-scroll-target="#requirements">Requirements</a></li>
-  <li><a href="#restoring-the-environment" id="toc-restoring-the-environment" class="nav-link" data-scroll-target="#restoring-the-environment">Restoring the environment</a></li>
-  <li><a href="#creating-or-updating-the-lockfile-maintainers" id="toc-creating-or-updating-the-lockfile-maintainers" class="nav-link" data-scroll-target="#creating-or-updating-the-lockfile-maintainers">Creating or updating the lockfile (maintainers)</a></li>
   </ul></li>
   <li><a href="#running-the-pipeline" id="toc-running-the-pipeline" class="nav-link" data-scroll-target="#running-the-pipeline">4. Running the pipeline</a></li>
   <li><a href="#script-reference" id="toc-script-reference" class="nav-link" data-scroll-target="#script-reference">5. Script reference</a>
   <ul class="collapse">
   <li><a href="#script-01" id="toc-script-01" class="nav-link" data-scroll-target="#script-01"><code>01_prepare_dataset.R</code></a></li>
-  <li><a href="#script-02" id="toc-script-02" class="nav-link" data-scroll-target="#script-02"><code>02_run_analysis.R</code></a></li>
-  <li><a href="#script-03" id="toc-script-03" class="nav-link" data-scroll-target="#script-03"><code>03_figures_tables.R</code></a></li>
+  <li><a href="#script-02" id="toc-script-02" class="nav-link" data-scroll-target="#script-02"><code>02_openrefine_apply.R</code></a></li>
+  <li><a href="#script-03" id="toc-script-03" class="nav-link" data-scroll-target="#script-03"><code>03_convert_to_wos.R</code></a></li>
+  <li><a href="#script-04" id="toc-script-04" class="nav-link" data-scroll-target="#script-04"><code>04_build_M.R</code></a></li>
+  <li><a href="#script-05" id="toc-script-05" class="nav-link" data-scroll-target="#script-05"><code>05_analysis.R</code></a></li>
   </ul></li>
   <li><a href="#expected-values" id="toc-expected-values" class="nav-link" data-scroll-target="#expected-values">6. Expected values</a></li>
   <li><a href="#building-and-publishing-the-site" id="toc-building-and-publishing-the-site" class="nav-link" data-scroll-target="#building-and-publishing-the-site">7. Building and publishing the site</a></li>
@@ -217,7 +217,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Every number, table and figure of this investigation can be regenerated from the raw database exports with three R scripts. This page documents the environment, each script step by step, the values a correct run must produce, and how the website is built from the results.</p>
+<p>Every number, table and figure of this investigation can be regenerated from the raw database exports with five R scripts and OpenRefine. This page documents the environment, each script step by step, the values a correct run must produce, and how the website is built from the results.</p>
 <section id="pipeline-overview" class="level2">
 <h2 class="anchored" data-anchor-id="pipeline-overview">1. Pipeline overview</h2>
 <div class="cell" data-layout-align="default">
@@ -226,12 +226,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p></p><figure class="figure"><p></p>
 <div>
 
-<pre class="mermaid mermaid-js">flowchart LR
+<pre class="mermaid mermaid-js">flowchart TD
     R["data/raw/&lt;br/&gt;Scopus · WoS · OpenAlex&lt;br/&gt;Q1 + Q2 exports"] --&gt; S1["01_prepare_dataset.R&lt;br/&gt;merge · harmonise · de-duplicate"]
     S1 --&gt; F["data/processed/&lt;br/&gt;dataset_final.csv"]
-    F --&gt; S2["02_run_analysis.R&lt;br/&gt;bibliometrix object M"]
+    F --&gt; OR["02_openrefine_apply.R&lt;br/&gt;curation"]
+    OR --&gt; C["03_convert_to_wos.R&lt;br/&gt;WoS plain text"]
+    C --&gt; S2["04_build_M.R&lt;br/&gt;bibliometrix object M"]
     S2 --&gt; RD["dataset_final.RData"]
-    RD --&gt; S3["03_figures_tables.R&lt;br/&gt;figures · tables"]
+    RD --&gt; S3["05_analysis.R&lt;br/&gt;figures · tables"]
     S3 --&gt; O["site/figures/&lt;br/&gt;site/tables/"]
     O --&gt; Q["Quarto site&lt;br/&gt;(rendered to /docs)"]
 </pre>
@@ -240,7 +242,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The scripts are independent of Biblioshiny and VOSviewer. The site itself does <strong>not</strong> recompute anything heavy: it reads the figures and tables written by script 03, so it renders quickly and identically on any machine.</p>
+<p>The scripts are independent of Biblioshiny and VOSviewer. The site itself does <strong>not</strong> recompute anything heavy: it reads the figures and tables written by script 05, so it renders quickly and identically on any machine.</p>
 </section>
 <section id="repository-layout" class="level2">
 <h2 class="anchored" data-anchor-id="repository-layout">2. Repository layout</h2>
@@ -249,17 +251,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 ├─ .gitignore                     marks ignored files and directories
 ├─ data/
 │  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv
-│  └─ processed/                  dataset_final.csv, dataset_final.RData
+│  ├─ processed/                  dataset_final.csv, dataset_final.RData
+│  └─ curated/                    dataset_refined.tsv, savedrecs.txt
 ├─ docs/                          rendered site output (GitHub Pages root)
+├─ openrefine/operations.json     curation history
+├─ run_all.R                      runs scripts 01 to 05
 ├─ scripts/
 │  ├─ 01_prepare_dataset.R
-│  ├─ 02_run_analysis.R
-│  └─ 03_figures_tables.R
+│  ├─ 02_openrefine_apply.R
+│  ├─ 03_convert_to_wos.R
+│  ├─ 04_build_M.R
+│  └─ 05_analysis.R
 └─ site/                          Quarto project
    ├─ _quarto.yml
    ├─ index.qmd · methodology.qmd · results.qmd · reproducibility.qmd
-   ├─ figures/                    written by script 03
-   └─ tables/                     written by script 03</code></pre>
+   ├─ figures/                    written by script 05
+   └─ tables/                     written by script 05</code></pre>
 </section>
 <section id="environment" class="level2">
 <h2 class="anchored" data-anchor-id="environment">3. Environment</h2>
@@ -282,47 +289,38 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>4.3 or later</td>
 </tr>
 <tr class="even">
+<td>OpenRefine</td>
+<td>3.9.3, running at <code>http://127.0.0.1:3333</code></td>
+</tr>
+<tr class="odd">
 <td>Quarto</td>
 <td>1.4 or later (the site uses Mermaid diagrams and panel tabsets)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>R packages (data)</td>
 <td><code>jsonlite</code>, <code>dplyr</code></td>
 </tr>
-<tr class="even">
-<td>R packages (analysis)</td>
-<td><code>bibliometrix</code>, <code>ggplot2</code>, <code>tidyr</code>, <code>maps</code></td>
-</tr>
 <tr class="odd">
+<td>R packages (analysis)</td>
+<td><code>bibliometrix</code>, <code>ggplot2</code>, <code>tidyr</code>, <code>maps</code>, <code>httr2</code></td>
+</tr>
+<tr class="even">
 <td>R packages (site)</td>
 <td><code>knitr</code>, <code>rmarkdown</code></td>
 </tr>
 </tbody>
 </table>
 <p><code>bibliometrix</code> has many dependencies; on Linux, the system libraries for <code>curl</code>, <code>openssl</code> and <code>xml2</code> are needed before installing it.</p>
-<p>The exact package versions are pinned with <strong>renv</strong>. After running script 03, the versions used are also written to <a href="tables/session_info.txt"><code>site/tables/session_info.txt</code></a>.</p>
-</section>
-<section id="restoring-the-environment" class="level3">
-<h3 class="anchored" data-anchor-id="restoring-the-environment">Restoring the environment</h3>
-<p>From the repository root, in R:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"renv"</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">restore</span>()        <span class="co"># installs the versions listed in renv.lock</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="creating-or-updating-the-lockfile-maintainers" class="level3">
-<h3 class="anchored" data-anchor-id="creating-or-updating-the-lockfile-maintainers">Creating or updating the lockfile (maintainers)</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>()           <span class="co"># first time only</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">snapshot</span>()       <span class="co"># after installing or upgrading packages</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The package versions used for the figures are written to <a href="tables/session_info.txt"><code>site/tables/session_info.txt</code></a>.</p>
 </section>
 </section>
 <section id="running-the-pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="running-the-pipeline">4. Running the pipeline</h2>
-<p>All scripts must be run <strong>from the repository root</strong>, in order:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/01_prepare_dataset.R</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/02_run_analysis.R</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/03_figures_tables.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Start OpenRefine, then run from the <strong>repository root</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> run_all.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Then render the website (configured in <code>site/_quarto.yml</code> with <code>output-dir: ../docs</code>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on ~1,850 records. Scripts 01 and 02 print their key counts as messages; compare them with the <a href="#expected-values">expected values</a> below.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on ~1,850 records. Scripts 01, 03 and 04 print their key counts as messages; compare them with the <a href="#expected-values">expected values</a> below.</p>
 </section>
 <section id="script-reference" class="level2">
 <h2 class="anchored" data-anchor-id="script-reference">5. Script reference</h2>
@@ -358,70 +356,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 </section>
 <section id="script-02" class="level3">
-<h3 class="anchored" data-anchor-id="script-02"><code>02_run_analysis.R</code></h3>
-<p><strong>Purpose.</strong> Convert <code>dataset_final.csv</code> into the <code>bibliometrix</code> data frame <code>M</code>.</p>
-<table class="caption-top table">
-<tbody>
-<tr class="odd">
-<td><strong>Input</strong></td>
-<td><code>data/processed/dataset_final.csv</code></td>
-</tr>
-<tr class="even">
-<td><strong>Output</strong></td>
-<td><code>data/processed/dataset_final.RData</code> (object <code>M</code>)</td>
-</tr>
-<tr class="odd">
-<td><strong>Packages</strong></td>
-<td><code>bibliometrix</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Steps</strong></p>
-<ol type="1">
-<li><strong>Read the final CSV</strong> (empty strings and <code>NA</code> become missing values).</li>
-<li><strong>Recode the publication year.</strong> Records dated 2025 (early-access articles) are assigned to 2024, so the study period is 2015–2024. The script prints how many records were recoded; the CSV keeps the original year.</li>
-<li><strong>Harmonise authors.</strong> OpenAlex names (“First Last”) become <code>LAST F</code>; Scopus and WoS names are reduced to upper-case initials form, so one author has one label across databases.</li>
-<li><strong>Normalise document types</strong> to <code>ARTICLE</code>, <code>REVIEW</code>, <code>PREPRINT</code> or <code>CONFERENCE PAPER</code>.</li>
-<li><strong>Build <code>M</code></strong> with WoS field tags (<code>AU</code>, <code>AF</code>, <code>TI</code>, <code>SO</code>, <code>PY</code>, <code>TC</code>, <code>DT</code>, <code>DE</code>, <code>ID</code>, <code>AB</code>, <code>C1</code>, <code>RP</code>, <code>CR</code>, <code>LA</code>, <code>WC</code>, <code>PU</code>, <code>SN</code>, <code>OA</code>, <code>DI</code>, <code>UT</code>, <code>SOURCE_DB</code>). Text fields are upper-cased; OpenAlex affiliations are set to missing; <code>NR</code> (number of references) is computed; records without author, title or year are dropped.</li>
-<li><strong>Finish and save.</strong> The short reference <code>SR</code> is generated with <code>metaTagExtraction()</code>, the object is tagged <code>DB = "ISI"</code>, saved, and a <code>biblioAnalysis()</code> summary is printed.</li>
-</ol>
+<h3 class="anchored" data-anchor-id="script-02"><code>02_openrefine_apply.R</code></h3>
+<p>Creates an OpenRefine project from <code>dataset_final.csv</code>, applies <code>openrefine/operations.json</code>, exports <code>data/curated/dataset_refined.tsv</code> and deletes the project.</p>
 </section>
 <section id="script-03" class="level3">
-<h3 class="anchored" data-anchor-id="script-03"><code>03_figures_tables.R</code></h3>
-<p><strong>Purpose.</strong> Produce every figure and table shown on the <a href="./results.html">Main findings</a> page.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<tbody>
-<tr class="odd">
-<td><strong>Input</strong></td>
-<td><code>data/processed/dataset_final.RData</code></td>
-</tr>
-<tr class="even">
-<td><strong>Output</strong></td>
-<td><code>site/figures/*.png</code>, <code>site/tables/*.csv</code>, <code>site/tables/session_info.txt</code></td>
-</tr>
-<tr class="odd">
-<td><strong>Packages</strong></td>
-<td><code>bibliometrix</code>, <code>dplyr</code>, <code>tidyr</code>, <code>ggplot2</code>, <code>maps</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Steps</strong></p>
-<ol type="1">
-<li><strong>Derive fields.</strong> Country and institution tags are extracted; author keywords and Keywords Plus are merged into one keyword field.</li>
-<li><strong>Summary tables</strong> from <code>biblioAnalysis()</code>.</li>
-<li><strong>Figures and tables (<code>fig01</code>–<code>fig12</code>)</strong>: annual production (<code>fig01</code>), document types (<code>fig02</code>), citations per year (<code>fig03</code>), sources over time (<code>fig04</code>), source h-index (<code>fig05</code>), country production map via <code>ggplot2</code> + <code>maps</code> (<code>fig06</code>), most locally cited references (<code>fig07</code>), co-citation network (<code>fig08</code>), keyword co-occurrence network (<code>fig09</code>), thematic map (<code>fig10</code>), MCA (<code>fig11</code>), and trend topics (<code>fig12</code>).</li>
-<li><strong>Record the environment</strong> in <code>session_info.txt</code>.</li>
-</ol>
-<p>Each block runs independently: if one analysis fails, the script prints <code>[FAILED] &lt;name&gt;</code> with the reason and continues. Parameters are listed in the <a href="./methodology.html#analysis-parameters">Methodology</a>, and the random seed is fixed (<code>set.seed(2026)</code>).</p>
+<h3 class="anchored" data-anchor-id="script-03"><code>03_convert_to_wos.R</code></h3>
+<p>Converts a curated CSV/TSV (this schema, a native Scopus CSV or a WoS tab export) to the Web of Science plain-text format: <code>Rscript scripts/03_convert_to_wos.R input output</code>.</p>
+</section>
+<section id="script-04" class="level3">
+<h3 class="anchored" data-anchor-id="script-04"><code>04_build_M.R</code></h3>
+<p>Imports <code>savedrecs.txt</code> with <code>convert2df()</code>, checks record identity, recodes 2025 to 2024 and saves <code>dataset_final.RData</code> (969 documents).</p>
+</section>
+<section id="script-05" class="level3">
+<h3 class="anchored" data-anchor-id="script-05"><code>05_analysis.R</code></h3>
+<p>Produces figures <code>fig01</code>–<code>fig12</code>, the tables and <code>session_info.txt</code> with a fixed seed (<code>set.seed(2026)</code>). A failed block prints <code>[FAILED]</code> and the script continues.</p>
 </section>
 </section>
 <section id="expected-values" class="level2">
 <h2 class="anchored" data-anchor-id="expected-values">6. Expected values</h2>
-<p>A correct run of scripts 01 and 02 reproduces the values below. The first table shows the <strong>raw hits per query</strong>, as they appear in the exports in <code>data/raw/</code>; the second compares the corpus counts with the data files in this repository when the site is built.</p>
+<p>A correct run of script 01 reproduces the values below. The first table shows the <strong>raw hits per query</strong>, as they appear in the exports in <code>data/raw/</code>; the second compares the corpus counts with the data files in this repository when the site is built.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -541,10 +494,9 @@ Table&nbsp;1: Expected corpus counts vs.&nbsp;counts computed from the data file
 <section id="building-and-publishing-the-site" class="level2">
 <h2 class="anchored" data-anchor-id="building-and-publishing-the-site">7. Building and publishing the site</h2>
 <p>The site is a Quarto website in <code>site/</code>, configured with <code>output-dir: ../docs</code> so rendered files are written to the repository root <code>/docs</code>. Its pages read the committed figures and tables, plus the CSV files in <code>data/</code>, so rendering does not require <code>bibliometrix</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site        <span class="co"># builds ../docs/</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview site       <span class="co"># local preview with live reload</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If R cannot find its packages while rendering, make sure the renv project is active (<code>renv::activate()</code> from the repository root) and run the command from the repository root.</p>
-<p><strong>Publishing to GitHub Pages.</strong> Commit the rendered <code>/docs</code> output to <code>main</code> (or run the workflow in <code>.github/workflows/publish.yml</code>), and in GitHub repository settings set <strong>Pages → Source</strong> to deploy from the <code>main</code> branch and <code>/docs</code> folder.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site        <span class="co"># builds ../docs/</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview site       <span class="co"># local preview with live reload</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Publishing to GitHub Pages.</strong> Commit the rendered <code>/docs</code> output to <code>main</code>, and in GitHub repository settings set <strong>Pages → Source</strong> to deploy from the <code>main</code> branch and <code>/docs</code> folder.</p>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">8. Data availability and provenance</h2>
@@ -594,7 +546,7 @@ Table&nbsp;1: Expected corpus counts vs.&nbsp;counts computed from the data file
 <ul>
 <li><strong>Author names</strong> are harmonised to surname + initials; different people sharing both are merged and one person with several spellings is split, so author counts are approximate.</li>
 <li><strong>No relevance screening</strong> was applied, so off-topic (mostly graph-theoretic) records are in the corpus. See <a href="./methodology.html#quality">Data quality</a>.</li>
-<li><strong>Software versions.</strong> <code>bibliometrix</code> changes function arguments between versions; the figures were produced with the versions recorded in <code>renv.lock</code> and <code>session_info.txt</code>.</li>
+<li><strong>Software versions.</strong> <code>bibliometrix</code> changes function arguments between versions; the figures were produced with the versions recorded in <code>session_info.txt</code>.</li>
 <li><strong>Network layouts</strong> are stochastic; the seed is fixed, but a different <code>bibliometrix</code> or <code>igraph</code> version can still change a layout, never the underlying values.</li>
 </ul>
 
@@ -1131,283 +1083,236 @@ Table&nbsp;1: Expected corpus counts vs.&nbsp;counts computed from the data file
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Reproducibility"</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Environment, scripts, expected values and how to rebuild the site"</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>read_csv_utf8 <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="fu">read.csv</span>(p, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>, <span class="at">encoding =</span> <span class="st">"UTF-8"</span>,</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">na.strings =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>))</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read_csv_utf8</span>(<span class="st">"../data/raw/dataset_raw.csv"</span>)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>df  <span class="ot">&lt;-</span> <span class="fu">read_csv_utf8</span>(<span class="st">"../data/processed/dataset_final.csv"</span>)</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>Every number, table and figure of this investigation can be regenerated from the raw database</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>exports with three R scripts. This page documents the environment, each script step by step, the</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>values a correct run must produce, and how the website is built from the results.</span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Pipeline overview</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{mermaid}</span></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>%%| fig-cap: <span class="ot">"</span><span class="st">From raw database exports to the published site.</span><span class="ot">"</span></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>flowchart LR</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    R[<span class="ot">"</span><span class="st">data/raw/&lt;br/&gt;Scopus · WoS · OpenAlex&lt;br/&gt;Q1 + Q2 exports</span><span class="ot">"</span>] --&gt; S1[<span class="ot">"</span><span class="st">01_prepare_dataset.R&lt;br/&gt;merge · harmonise · de-duplicate</span><span class="ot">"</span>]</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    S1 --&gt; F[<span class="ot">"</span><span class="st">data/processed/&lt;br/&gt;dataset_final.csv</span><span class="ot">"</span>]</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    F --&gt; S2[<span class="ot">"</span><span class="st">02_run_analysis.R&lt;br/&gt;bibliometrix object M</span><span class="ot">"</span>]</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    S2 --&gt; RD[<span class="ot">"</span><span class="st">dataset_final.RData</span><span class="ot">"</span>]</span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    RD --&gt; S3[<span class="ot">"</span><span class="st">03_figures_tables.R&lt;br/&gt;figures · tables</span><span class="ot">"</span>]</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    S3 --&gt; O[<span class="ot">"</span><span class="st">site/figures/&lt;br/&gt;site/tables/</span><span class="ot">"</span>]</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    O --&gt; Q[<span class="ot">"</span><span class="st">Quarto site&lt;br/&gt;(rendered to /docs)</span><span class="ot">"</span>]</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>The scripts are independent of Biblioshiny and VOSviewer. The site itself does **not** recompute</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>anything heavy: it reads the figures and tables written by script 03, so it renders quickly and</span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>identically on any machine.</span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Repository layout</span></span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="in">```text</span></span>
-<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="in">.</span></span>
-<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="in">├─ README.md</span></span>
-<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="in">├─ .gitignore                     marks ignored files and directories</span></span>
-<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="in">├─ data/</span></span>
-<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv</span></span>
-<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a><span class="in">│  └─ processed/                  dataset_final.csv, dataset_final.RData</span></span>
-<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a><span class="in">├─ docs/                          rendered site output (GitHub Pages root)</span></span>
-<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a><span class="in">├─ scripts/</span></span>
-<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 01_prepare_dataset.R</span></span>
-<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 02_run_analysis.R</span></span>
-<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a><span class="in">│  └─ 03_figures_tables.R</span></span>
-<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a><span class="in">└─ site/                          Quarto project</span></span>
-<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ _quarto.yml</span></span>
-<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ index.qmd · methodology.qmd · results.qmd · reproducibility.qmd</span></span>
-<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ figures/                    written by script 03</span></span>
-<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a><span class="in">   └─ tables/                     written by script 03</span></span>
-<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Environment</span></span>
-<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a><span class="fu">### Requirements</span></span>
-<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Component <span class="pp">|</span> Requirement <span class="pp">|</span></span>
-<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> 4.3 or later <span class="pp">|</span></span>
-<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Quarto <span class="pp">|</span> 1.4 or later (the site uses Mermaid diagrams and panel tabsets) <span class="pp">|</span></span>
-<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (data) <span class="pp">|</span> <span class="in">`jsonlite`</span>, <span class="in">`dplyr`</span> <span class="pp">|</span></span>
-<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (analysis) <span class="pp">|</span> <span class="in">`bibliometrix`</span>, <span class="in">`ggplot2`</span>, <span class="in">`tidyr`</span>, <span class="in">`maps`</span> <span class="pp">|</span></span>
-<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (site) <span class="pp">|</span> <span class="in">`knitr`</span>, <span class="in">`rmarkdown`</span> <span class="pp">|</span></span>
-<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a><span class="in">`bibliometrix`</span> has many dependencies; on Linux, the system libraries for <span class="in">`curl`</span>, <span class="in">`openssl`</span> and</span>
-<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a><span class="in">`xml2`</span> are needed before installing it.</span>
-<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>The exact package versions are pinned with **renv**. After running script 03, the versions used</span>
-<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>are also written to <span class="co">[</span><span class="ot">`site/tables/session_info.txt`</span><span class="co">](tables/session_info.txt)</span>.</span>
-<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a><span class="fu">### Restoring the environment</span></span>
-<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a>From the repository root, in R:</span>
-<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
-<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"renv"</span>)</span>
-<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">restore</span>()        <span class="co"># installs the versions listed in renv.lock</span></span>
-<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a><span class="fu">### Creating or updating the lockfile (maintainers)</span></span>
-<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a><span class="in">```r</span></span>
-<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>()           <span class="co"># first time only</span></span>
-<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">snapshot</span>()       <span class="co"># after installing or upgrading packages</span></span>
-<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Running the pipeline</span></span>
-<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a>All scripts must be run **from the repository root**, in order:</span>
-<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
-<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/01_prepare_dataset.R</span>
-<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/02_run_analysis.R</span>
-<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/03_figures_tables.R</span>
-<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a>Then render the website (configured in <span class="in">`site/_quarto.yml`</span> with <span class="in">`output-dir: ../docs`</span>):</span>
-<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
-<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site</span>
-<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a>Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on</span>
-<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a>~1,850 records. Scripts 01 and 02 print their key counts as messages; compare them with the</span>
-<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">expected values</span><span class="co">](#expected-values)</span> below.</span>
-<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Script reference</span></span>
-<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a><span class="fu">### `01_prepare_dataset.R` {#script-01}</span></span>
-<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a>**Purpose.** Turn the six raw exports into one de-duplicated table of records.</span>
-<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
-<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Input** <span class="pp">|</span> <span class="in">`data/raw/Scopus_Q1.csv`</span>, <span class="in">`Scopus_Q2.csv`</span>, <span class="in">`WoS_Q1.txt`</span>, <span class="in">`WoS_Q2.txt`</span>, <span class="in">`OpenAlex_Q1.json`</span>, <span class="in">`OpenAlex_Q2.json`</span> <span class="pp">|</span></span>
-<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Output** <span class="pp">|</span> <span class="in">`data/raw/Scopus_merged.csv`</span>, <span class="in">`WoS_merged.txt`</span>, <span class="in">`OpenAlex_merged.json`</span>, <span class="in">`data/raw/dataset_raw.csv`</span>, <span class="in">`data/processed/dataset_final.csv`</span> <span class="pp">|</span></span>
-<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Packages** <span class="pp">|</span> <span class="in">`jsonlite`</span>, <span class="in">`dplyr`</span> <span class="pp">|</span></span>
-<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a>**Steps**</span>
-<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Merge Q1 and Q2 per database.** Scopus (CSV) and WoS (tab-delimited) files are read with all</span>
-<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a>   columns as text and stacked; the OpenAlex JSON files are unwrapped from their <span class="in">`records`</span> list</span>
-<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a>   and concatenated. The three merged files are written next to the originals.</span>
-<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Harmonise the schemas.** The three native formats are mapped to one 21-column table</span>
-<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a>   (<span class="in">`Source_Database`</span>, <span class="in">`Title`</span>, <span class="in">`Authors`</span>, <span class="in">`Year`</span>, <span class="in">`DOI`</span>, <span class="in">`Cited_by_Count`</span>, <span class="in">`Document_Type`</span>,</span>
-<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Record_ID`</span>, <span class="in">`Author_Full_Names`</span>, <span class="in">`Source_Title`</span>, <span class="in">`Publisher`</span>, <span class="in">`ISSN`</span>, <span class="in">`Keywords`</span>,</span>
-<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Keywords_Plus`</span>, <span class="in">`Affiliations`</span>, <span class="in">`Corresponding_Author`</span>, <span class="in">`Open_Access`</span>, <span class="in">`Abstract`</span>,</span>
-<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Cited_References`</span>, <span class="in">`Language`</span>, <span class="in">`Subject_Categories`</span>). The field mapping is in the</span>
-<span id="cb7-138"><a href="#cb7-138" aria-hidden="true" tabindex="-1"></a>   <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#field-harmonisation)</span>. Fields a source does not provide are left</span>
-<span id="cb7-139"><a href="#cb7-139" aria-hidden="true" tabindex="-1"></a>   empty (for OpenAlex: keywords plus, abstract, references, subject categories). The result is</span>
-<span id="cb7-140"><a href="#cb7-140" aria-hidden="true" tabindex="-1"></a>   saved as <span class="in">`dataset_raw.csv`</span>.</span>
-<span id="cb7-141"><a href="#cb7-141" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Print the raw counts** per database and in total.</span>
-<span id="cb7-142"><a href="#cb7-142" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**De-duplicate** (<span class="in">`deduplicate_records()`</span>): sort by database priority (WoS, Scopus, OpenAlex)</span>
-<span id="cb7-143"><a href="#cb7-143" aria-hidden="true" tabindex="-1"></a>   and year; drop repeated normalised DOIs; then drop records whose normalised title is identical</span>
-<span id="cb7-144"><a href="#cb7-144" aria-hidden="true" tabindex="-1"></a>   or a near-duplicate (token Jaccard ≥ 0.85 and sequence similarity ≥ 0.90, titles of at least</span>
-<span id="cb7-145"><a href="#cb7-145" aria-hidden="true" tabindex="-1"></a>   25 characters differing by at most 20). Details in</span>
-<span id="cb7-146"><a href="#cb7-146" aria-hidden="true" tabindex="-1"></a>   <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#dedup)</span>. The surviving records are saved as <span class="in">`dataset_final.csv`</span>.</span>
-<span id="cb7-147"><a href="#cb7-147" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-148"><a href="#cb7-148" aria-hidden="true" tabindex="-1"></a><span class="fu">### `02_run_analysis.R` {#script-02}</span></span>
-<span id="cb7-149"><a href="#cb7-149" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-150"><a href="#cb7-150" aria-hidden="true" tabindex="-1"></a>**Purpose.** Convert <span class="in">`dataset_final.csv`</span> into the <span class="in">`bibliometrix`</span> data frame <span class="in">`M`</span>.</span>
-<span id="cb7-151"><a href="#cb7-151" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-152"><a href="#cb7-152" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
-<span id="cb7-153"><a href="#cb7-153" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb7-154"><a href="#cb7-154" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Input** <span class="pp">|</span> <span class="in">`data/processed/dataset_final.csv`</span> <span class="pp">|</span></span>
-<span id="cb7-155"><a href="#cb7-155" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Output** <span class="pp">|</span> <span class="in">`data/processed/dataset_final.RData`</span> (object <span class="in">`M`</span>) <span class="pp">|</span></span>
-<span id="cb7-156"><a href="#cb7-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Packages** <span class="pp">|</span> <span class="in">`bibliometrix`</span> <span class="pp">|</span></span>
-<span id="cb7-157"><a href="#cb7-157" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-158"><a href="#cb7-158" aria-hidden="true" tabindex="-1"></a>**Steps**</span>
-<span id="cb7-159"><a href="#cb7-159" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-160"><a href="#cb7-160" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Read the final CSV** (empty strings and <span class="in">`NA`</span> become missing values).</span>
-<span id="cb7-161"><a href="#cb7-161" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Recode the publication year.** Records dated 2025 (early-access articles) are assigned to</span>
-<span id="cb7-162"><a href="#cb7-162" aria-hidden="true" tabindex="-1"></a>   2024, so the study period is 2015–2024. The script prints how many records were recoded; the</span>
-<span id="cb7-163"><a href="#cb7-163" aria-hidden="true" tabindex="-1"></a>   CSV keeps the original year.</span>
-<span id="cb7-164"><a href="#cb7-164" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Harmonise authors.** OpenAlex names ("First Last") become <span class="in">`LAST F`</span>; Scopus and WoS names are</span>
-<span id="cb7-165"><a href="#cb7-165" aria-hidden="true" tabindex="-1"></a>   reduced to upper-case initials form, so one author has one label across databases.</span>
-<span id="cb7-166"><a href="#cb7-166" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Normalise document types** to <span class="in">`ARTICLE`</span>, <span class="in">`REVIEW`</span>, <span class="in">`PREPRINT`</span> or <span class="in">`CONFERENCE PAPER`</span>.</span>
-<span id="cb7-167"><a href="#cb7-167" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Build `M`** with WoS field tags (<span class="in">`AU`</span>, <span class="in">`AF`</span>, <span class="in">`TI`</span>, <span class="in">`SO`</span>, <span class="in">`PY`</span>, <span class="in">`TC`</span>, <span class="in">`DT`</span>, <span class="in">`DE`</span>, <span class="in">`ID`</span>, <span class="in">`AB`</span>,</span>
-<span id="cb7-168"><a href="#cb7-168" aria-hidden="true" tabindex="-1"></a>   <span class="in">`C1`</span>, <span class="in">`RP`</span>, <span class="in">`CR`</span>, <span class="in">`LA`</span>, <span class="in">`WC`</span>, <span class="in">`PU`</span>, <span class="in">`SN`</span>, <span class="in">`OA`</span>, <span class="in">`DI`</span>, <span class="in">`UT`</span>, <span class="in">`SOURCE_DB`</span>). Text fields are</span>
-<span id="cb7-169"><a href="#cb7-169" aria-hidden="true" tabindex="-1"></a>   upper-cased; OpenAlex affiliations are set to missing; <span class="in">`NR`</span> (number of references) is</span>
-<span id="cb7-170"><a href="#cb7-170" aria-hidden="true" tabindex="-1"></a>   computed; records without author, title or year are dropped.</span>
-<span id="cb7-171"><a href="#cb7-171" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**Finish and save.** The short reference <span class="in">`SR`</span> is generated with <span class="in">`metaTagExtraction()`</span>, the</span>
-<span id="cb7-172"><a href="#cb7-172" aria-hidden="true" tabindex="-1"></a>   object is tagged <span class="in">`DB = "ISI"`</span>, saved, and a <span class="in">`biblioAnalysis()`</span> summary is printed.</span>
-<span id="cb7-173"><a href="#cb7-173" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-174"><a href="#cb7-174" aria-hidden="true" tabindex="-1"></a><span class="fu">### `03_figures_tables.R` {#script-03}</span></span>
-<span id="cb7-175"><a href="#cb7-175" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-176"><a href="#cb7-176" aria-hidden="true" tabindex="-1"></a>**Purpose.** Produce every figure and table shown on the <span class="co">[</span><span class="ot">Main findings</span><span class="co">](results.qmd)</span> page.</span>
-<span id="cb7-177"><a href="#cb7-177" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-178"><a href="#cb7-178" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
-<span id="cb7-179"><a href="#cb7-179" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb7-180"><a href="#cb7-180" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Input** <span class="pp">|</span> <span class="in">`data/processed/dataset_final.RData`</span> <span class="pp">|</span></span>
-<span id="cb7-181"><a href="#cb7-181" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Output** <span class="pp">|</span> <span class="in">`site/figures/*.png`</span>, <span class="in">`site/tables/*.csv`</span>, <span class="in">`site/tables/session_info.txt`</span> <span class="pp">|</span></span>
-<span id="cb7-182"><a href="#cb7-182" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Packages** <span class="pp">|</span> <span class="in">`bibliometrix`</span>, <span class="in">`dplyr`</span>, <span class="in">`tidyr`</span>, <span class="in">`ggplot2`</span>, <span class="in">`maps`</span> <span class="pp">|</span></span>
-<span id="cb7-183"><a href="#cb7-183" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-184"><a href="#cb7-184" aria-hidden="true" tabindex="-1"></a>**Steps**</span>
-<span id="cb7-185"><a href="#cb7-185" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-186"><a href="#cb7-186" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Derive fields.** Country and institution tags are extracted; author keywords and Keywords</span>
-<span id="cb7-187"><a href="#cb7-187" aria-hidden="true" tabindex="-1"></a>   Plus are merged into one keyword field.</span>
-<span id="cb7-188"><a href="#cb7-188" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Summary tables** from <span class="in">`biblioAnalysis()`</span>.</span>
-<span id="cb7-189"><a href="#cb7-189" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Figures and tables (`fig01`–`fig12`)**: annual production (<span class="in">`fig01`</span>), document types (<span class="in">`fig02`</span>),</span>
-<span id="cb7-190"><a href="#cb7-190" aria-hidden="true" tabindex="-1"></a>   citations per year (<span class="in">`fig03`</span>), sources over time (<span class="in">`fig04`</span>), source h-index (<span class="in">`fig05`</span>), country</span>
-<span id="cb7-191"><a href="#cb7-191" aria-hidden="true" tabindex="-1"></a>   production map via <span class="in">`ggplot2`</span> + <span class="in">`maps`</span> (<span class="in">`fig06`</span>), most locally cited references (<span class="in">`fig07`</span>),</span>
-<span id="cb7-192"><a href="#cb7-192" aria-hidden="true" tabindex="-1"></a>   co-citation network (<span class="in">`fig08`</span>), keyword co-occurrence network (<span class="in">`fig09`</span>), thematic map (<span class="in">`fig10`</span>),</span>
-<span id="cb7-193"><a href="#cb7-193" aria-hidden="true" tabindex="-1"></a>   MCA (<span class="in">`fig11`</span>), and trend topics (<span class="in">`fig12`</span>).</span>
-<span id="cb7-194"><a href="#cb7-194" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Record the environment** in <span class="in">`session_info.txt`</span>.</span>
-<span id="cb7-195"><a href="#cb7-195" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-196"><a href="#cb7-196" aria-hidden="true" tabindex="-1"></a>Each block runs independently: if one analysis fails, the script prints <span class="in">`[FAILED] &lt;name&gt;`</span> with</span>
-<span id="cb7-197"><a href="#cb7-197" aria-hidden="true" tabindex="-1"></a>the reason and continues. Parameters are listed in the</span>
-<span id="cb7-198"><a href="#cb7-198" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#analysis-parameters)</span>, and the random seed is fixed</span>
-<span id="cb7-199"><a href="#cb7-199" aria-hidden="true" tabindex="-1"></a>(<span class="in">`set.seed(2026)`</span>).</span>
-<span id="cb7-200"><a href="#cb7-200" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-201"><a href="#cb7-201" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Expected values {#expected-values}</span></span>
-<span id="cb7-202"><a href="#cb7-202" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-203"><a href="#cb7-203" aria-hidden="true" tabindex="-1"></a>A correct run of scripts 01 and 02 reproduces the values below. The first table shows the</span>
-<span id="cb7-204"><a href="#cb7-204" aria-hidden="true" tabindex="-1"></a>**raw hits per query**, as they appear in the exports in <span class="in">`data/raw/`</span>; the second compares the</span>
-<span id="cb7-205"><a href="#cb7-205" aria-hidden="true" tabindex="-1"></a>corpus counts with the data files in this repository when the site is built.</span>
-<span id="cb7-206"><a href="#cb7-206" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-207"><a href="#cb7-207" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Database <span class="pp">|</span> Query 1 <span class="pp">|</span> Query 2 <span class="pp">|</span> Q1 + Q2 <span class="pp">|</span></span>
-<span id="cb7-208"><a href="#cb7-208" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---:|---:|---:|</span></span>
-<span id="cb7-209"><a href="#cb7-209" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scopus <span class="pp">|</span> 249 <span class="pp">|</span> 501 <span class="pp">|</span> 750 <span class="pp">|</span></span>
-<span id="cb7-210"><a href="#cb7-210" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Web of Science <span class="pp">|</span> 168 <span class="pp">|</span> 275 <span class="pp">|</span> 443 <span class="pp">|</span></span>
-<span id="cb7-211"><a href="#cb7-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenAlex <span class="pp">|</span> 234 <span class="pp">|</span> 426 <span class="pp">|</span> 660 <span class="pp">|</span></span>
-<span id="cb7-212"><a href="#cb7-212" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Total** | **651** | **1,202** | **1,853** <span class="pp">|</span></span>
-<span id="cb7-213"><a href="#cb7-213" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-216"><a href="#cb7-216" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-217"><a href="#cb7-217" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-expected</span></span>
-<span id="cb7-218"><a href="#cb7-218" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb7-219"><a href="#cb7-219" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Expected corpus counts vs. counts computed from the data files"</span></span>
-<span id="cb7-220"><a href="#cb7-220" aria-hidden="true" tabindex="-1"></a>cnt <span class="ot">&lt;-</span> <span class="cf">function</span>(d, s) <span class="fu">sum</span>(d<span class="sc">$</span>Source_Database <span class="sc">==</span> s)</span>
-<span id="cb7-221"><a href="#cb7-221" aria-hidden="true" tabindex="-1"></a>exp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb7-222"><a href="#cb7-222" aria-hidden="true" tabindex="-1"></a>  <span class="at">Quantity =</span> <span class="fu">c</span>(<span class="st">"Records identified (Scopus)"</span>, <span class="st">"Records identified (Web of Science)"</span>,</span>
-<span id="cb7-223"><a href="#cb7-223" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Records identified (OpenAlex)"</span>, <span class="st">"Records identified (total)"</span>,</span>
-<span id="cb7-224"><a href="#cb7-224" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Unique records after de-duplication"</span>, <span class="st">"Duplicates removed"</span>,</span>
-<span id="cb7-225"><a href="#cb7-225" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Retained from Web of Science"</span>, <span class="st">"Retained from Scopus"</span>, <span class="st">"Retained from OpenAlex"</span>),</span>
-<span id="cb7-226"><a href="#cb7-226" aria-hidden="true" tabindex="-1"></a>  <span class="at">Expected =</span> <span class="fu">c</span>(<span class="dv">750</span>, <span class="dv">443</span>, <span class="dv">660</span>, <span class="dv">1853</span>, <span class="dv">970</span>, <span class="dv">883</span>, <span class="dv">436</span>, <span class="dv">324</span>, <span class="dv">210</span>),</span>
-<span id="cb7-227"><a href="#cb7-227" aria-hidden="true" tabindex="-1"></a>  <span class="at">Observed =</span> <span class="fu">c</span>(<span class="fu">cnt</span>(raw, <span class="st">"Scopus"</span>), <span class="fu">cnt</span>(raw, <span class="st">"Web of Science"</span>), <span class="fu">cnt</span>(raw, <span class="st">"OpenAlex"</span>), <span class="fu">nrow</span>(raw),</span>
-<span id="cb7-228"><a href="#cb7-228" aria-hidden="true" tabindex="-1"></a>               <span class="fu">nrow</span>(df), <span class="fu">nrow</span>(raw) <span class="sc">-</span> <span class="fu">nrow</span>(df),</span>
-<span id="cb7-229"><a href="#cb7-229" aria-hidden="true" tabindex="-1"></a>               <span class="fu">cnt</span>(df, <span class="st">"Web of Science"</span>), <span class="fu">cnt</span>(df, <span class="st">"Scopus"</span>), <span class="fu">cnt</span>(df, <span class="st">"OpenAlex"</span>))</span>
-<span id="cb7-230"><a href="#cb7-230" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-231"><a href="#cb7-231" aria-hidden="true" tabindex="-1"></a>exp<span class="sc">$</span>Status <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(exp<span class="sc">$</span>Expected <span class="sc">==</span> exp<span class="sc">$</span>Observed, <span class="st">"match"</span>, <span class="st">"DIFFERS"</span>)</span>
-<span id="cb7-232"><a href="#cb7-232" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(exp, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>))</span>
-<span id="cb7-233"><a href="#cb7-233" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-234"><a href="#cb7-234" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-235"><a href="#cb7-235" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Building and publishing the site</span></span>
-<span id="cb7-236"><a href="#cb7-236" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-237"><a href="#cb7-237" aria-hidden="true" tabindex="-1"></a>The site is a Quarto website in <span class="in">`site/`</span>, configured with <span class="in">`output-dir: ../docs`</span> so rendered</span>
-<span id="cb7-238"><a href="#cb7-238" aria-hidden="true" tabindex="-1"></a>files are written to the repository root <span class="in">`/docs`</span>. Its pages read the committed figures and</span>
-<span id="cb7-239"><a href="#cb7-239" aria-hidden="true" tabindex="-1"></a>tables, plus the CSV files in <span class="in">`data/`</span>, so rendering does not require <span class="in">`bibliometrix`</span>.</span>
-<span id="cb7-240"><a href="#cb7-240" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-241"><a href="#cb7-241" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
-<span id="cb7-242"><a href="#cb7-242" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site        <span class="co"># builds ../docs/</span></span>
-<span id="cb7-243"><a href="#cb7-243" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview site       <span class="co"># local preview with live reload</span></span>
-<span id="cb7-244"><a href="#cb7-244" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-245"><a href="#cb7-245" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-246"><a href="#cb7-246" aria-hidden="true" tabindex="-1"></a>If R cannot find its packages while rendering, make sure the renv project is active</span>
-<span id="cb7-247"><a href="#cb7-247" aria-hidden="true" tabindex="-1"></a>(<span class="in">`renv::activate()`</span> from the repository root) and run the command from the repository root.</span>
-<span id="cb7-248"><a href="#cb7-248" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-249"><a href="#cb7-249" aria-hidden="true" tabindex="-1"></a>**Publishing to GitHub Pages.** Commit the rendered <span class="in">`/docs`</span> output to <span class="in">`main`</span> (or run the</span>
-<span id="cb7-250"><a href="#cb7-250" aria-hidden="true" tabindex="-1"></a>workflow in <span class="in">`.github/workflows/publish.yml`</span>), and in GitHub repository settings set</span>
-<span id="cb7-251"><a href="#cb7-251" aria-hidden="true" tabindex="-1"></a>**Pages → Source** to deploy from the <span class="in">`main`</span> branch and <span class="in">`/docs`</span> folder.</span>
-<span id="cb7-252"><a href="#cb7-252" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-253"><a href="#cb7-253" aria-hidden="true" tabindex="-1"></a><span class="fu">## 8. Data availability and provenance {#data}</span></span>
-<span id="cb7-254"><a href="#cb7-254" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-255"><a href="#cb7-255" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Source <span class="pp">|</span> How the data were obtained <span class="pp">|</span> Date <span class="pp">|</span></span>
-<span id="cb7-256"><a href="#cb7-256" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
-<span id="cb7-257"><a href="#cb7-257" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scopus <span class="pp">|</span> Advanced search with the strings in <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#queries)</span>, exported as CSV <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
-<span id="cb7-258"><a href="#cb7-258" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Web of Science <span class="pp">|</span> Core Collection search with the strings above, exported as tab-delimited text <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
-<span id="cb7-259"><a href="#cb7-259" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenAlex <span class="pp">|</span> API queries with the strings above; query text and date are stored in each JSON file <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
-<span id="cb7-260"><a href="#cb7-260" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-261"><a href="#cb7-261" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
-<span id="cb7-262"><a href="#cb7-262" aria-hidden="true" tabindex="-1"></a><span class="fu">## Licensing of database exports</span></span>
-<span id="cb7-263"><a href="#cb7-263" aria-hidden="true" tabindex="-1"></a>Scopus and Web of Science exports are provided under the databases' licence terms, which may</span>
-<span id="cb7-264"><a href="#cb7-264" aria-hidden="true" tabindex="-1"></a>restrict public redistribution of full records. Before publishing the repository, check what your</span>
-<span id="cb7-265"><a href="#cb7-265" aria-hidden="true" tabindex="-1"></a>institution's licence allows. If redistribution is restricted, publish only identifiers (Scopus</span>
-<span id="cb7-266"><a href="#cb7-266" aria-hidden="true" tabindex="-1"></a>EID, WoS accession number, DOI) together with the queries, and let readers re-export the records.</span>
-<span id="cb7-267"><a href="#cb7-267" aria-hidden="true" tabindex="-1"></a>OpenAlex data are openly licensed (CC0).</span>
-<span id="cb7-268"><a href="#cb7-268" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb7-269"><a href="#cb7-269" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-270"><a href="#cb7-270" aria-hidden="true" tabindex="-1"></a>Database content changes over time (new records, corrected metadata, updated citation counts), so</span>
-<span id="cb7-271"><a href="#cb7-271" aria-hidden="true" tabindex="-1"></a>re-running the queries later will not return exactly the same records. The exports in <span class="in">`data/raw/`</span></span>
-<span id="cb7-272"><a href="#cb7-272" aria-hidden="true" tabindex="-1"></a>are the frozen reference for all results.</span>
-<span id="cb7-273"><a href="#cb7-273" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-274"><a href="#cb7-274" aria-hidden="true" tabindex="-1"></a><span class="fu">## 9. Known limitations</span></span>
-<span id="cb7-275"><a href="#cb7-275" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-276"><a href="#cb7-276" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Author names** are harmonised to surname + initials; different people sharing both are merged</span>
-<span id="cb7-277"><a href="#cb7-277" aria-hidden="true" tabindex="-1"></a>  and one person with several spellings is split, so author counts are approximate.</span>
-<span id="cb7-278"><a href="#cb7-278" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**No relevance screening** was applied, so off-topic (mostly graph-theoretic) records are in the</span>
-<span id="cb7-279"><a href="#cb7-279" aria-hidden="true" tabindex="-1"></a>  corpus. See <span class="co">[</span><span class="ot">Data quality</span><span class="co">](methodology.qmd#quality)</span>.</span>
-<span id="cb7-280"><a href="#cb7-280" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Software versions.** <span class="in">`bibliometrix`</span> changes function arguments between versions; the figures</span>
-<span id="cb7-281"><a href="#cb7-281" aria-hidden="true" tabindex="-1"></a>  were produced with the versions recorded in <span class="in">`renv.lock`</span> and <span class="in">`session_info.txt`</span>.</span>
-<span id="cb7-282"><a href="#cb7-282" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Network layouts** are stochastic; the seed is fixed, but a different <span class="in">`bibliometrix`</span> or</span>
-<span id="cb7-283"><a href="#cb7-283" aria-hidden="true" tabindex="-1"></a>  <span class="in">`igraph`</span> version can still change a layout, never the underlying values.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Reproducibility"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Environment, scripts, expected values and how to rebuild the site"</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>read_csv_utf8 <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="fu">read.csv</span>(p, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>, <span class="at">encoding =</span> <span class="st">"UTF-8"</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">na.strings =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>))</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read_csv_utf8</span>(<span class="st">"../data/raw/dataset_raw.csv"</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>df  <span class="ot">&lt;-</span> <span class="fu">read_csv_utf8</span>(<span class="st">"../data/processed/dataset_final.csv"</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>Every number, table and figure of this investigation can be regenerated from the raw database</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>exports with five R scripts and OpenRefine. This page documents the environment, each script step by step, the</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>values a correct run must produce, and how the website is built from the results.</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Pipeline overview</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{mermaid}</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>%%| fig-cap: <span class="ot">"</span><span class="st">From raw database exports to the published site.</span><span class="ot">"</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>flowchart TD</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    R[<span class="ot">"</span><span class="st">data/raw/&lt;br/&gt;Scopus · WoS · OpenAlex&lt;br/&gt;Q1 + Q2 exports</span><span class="ot">"</span>] --&gt; S1[<span class="ot">"</span><span class="st">01_prepare_dataset.R&lt;br/&gt;merge · harmonise · de-duplicate</span><span class="ot">"</span>]</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    S1 --&gt; F[<span class="ot">"</span><span class="st">data/processed/&lt;br/&gt;dataset_final.csv</span><span class="ot">"</span>]</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    F --&gt; OR[<span class="ot">"</span><span class="st">02_openrefine_apply.R&lt;br/&gt;curation</span><span class="ot">"</span>]</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    OR --&gt; C[<span class="ot">"</span><span class="st">03_convert_to_wos.R&lt;br/&gt;WoS plain text</span><span class="ot">"</span>]</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    C --&gt; S2[<span class="ot">"</span><span class="st">04_build_M.R&lt;br/&gt;bibliometrix object M</span><span class="ot">"</span>]</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    S2 --&gt; RD[<span class="ot">"</span><span class="st">dataset_final.RData</span><span class="ot">"</span>]</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    RD --&gt; S3[<span class="ot">"</span><span class="st">05_analysis.R&lt;br/&gt;figures · tables</span><span class="ot">"</span>]</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    S3 --&gt; O[<span class="ot">"</span><span class="st">site/figures/&lt;br/&gt;site/tables/</span><span class="ot">"</span>]</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    O --&gt; Q[<span class="ot">"</span><span class="st">Quarto site&lt;br/&gt;(rendered to /docs)</span><span class="ot">"</span>]</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>The scripts are independent of Biblioshiny and VOSviewer. The site itself does **not** recompute</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>anything heavy: it reads the figures and tables written by script 05, so it renders quickly and</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>identically on any machine.</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Repository layout</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="in">```text</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a><span class="in">.</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="in">├─ README.md</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a><span class="in">├─ .gitignore                     marks ignored files and directories</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a><span class="in">├─ data/</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ processed/                  dataset_final.csv, dataset_final.RData</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a><span class="in">│  └─ curated/                    dataset_refined.tsv, savedrecs.txt</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="in">├─ docs/                          rendered site output (GitHub Pages root)</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a><span class="in">├─ openrefine/operations.json     curation history</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="in">├─ run_all.R                      runs scripts 01 to 05</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="in">├─ scripts/</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 01_prepare_dataset.R</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 02_openrefine_apply.R</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 03_convert_to_wos.R</span></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a><span class="in">│  ├─ 04_build_M.R</span></span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="in">│  └─ 05_analysis.R</span></span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a><span class="in">└─ site/                          Quarto project</span></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ _quarto.yml</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ index.qmd · methodology.qmd · results.qmd · reproducibility.qmd</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a><span class="in">   ├─ figures/                    written by script 05</span></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a><span class="in">   └─ tables/                     written by script 05</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Environment</span></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a><span class="fu">### Requirements</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Component <span class="pp">|</span> Requirement <span class="pp">|</span></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> 4.3 or later <span class="pp">|</span></span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenRefine <span class="pp">|</span> 3.9.3, running at <span class="in">`http://127.0.0.1:3333`</span> <span class="pp">|</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Quarto <span class="pp">|</span> 1.4 or later (the site uses Mermaid diagrams and panel tabsets) <span class="pp">|</span></span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (data) <span class="pp">|</span> <span class="in">`jsonlite`</span>, <span class="in">`dplyr`</span> <span class="pp">|</span></span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (analysis) <span class="pp">|</span> <span class="in">`bibliometrix`</span>, <span class="in">`ggplot2`</span>, <span class="in">`tidyr`</span>, <span class="in">`maps`</span>, <span class="in">`httr2`</span> <span class="pp">|</span></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R packages (site) <span class="pp">|</span> <span class="in">`knitr`</span>, <span class="in">`rmarkdown`</span> <span class="pp">|</span></span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a><span class="in">`bibliometrix`</span> has many dependencies; on Linux, the system libraries for <span class="in">`curl`</span>, <span class="in">`openssl`</span> and</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a><span class="in">`xml2`</span> are needed before installing it.</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>The package versions used for the figures are written to</span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">`site/tables/session_info.txt`</span><span class="co">](tables/session_info.txt)</span>.</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Running the pipeline</span></span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>Start OpenRefine, then run from the **repository root**:</span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> run_all.R</span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>Then render the website (configured in <span class="in">`site/_quarto.yml`</span> with <span class="in">`output-dir: ../docs`</span>):</span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site</span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on</span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>~1,850 records. Scripts 01, 03 and 04 print their key counts as messages; compare them with the</span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">expected values</span><span class="co">](#expected-values)</span> below.</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Script reference</span></span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a><span class="fu">### `01_prepare_dataset.R` {#script-01}</span></span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>**Purpose.** Turn the six raw exports into one de-duplicated table of records.</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Input** <span class="pp">|</span> <span class="in">`data/raw/Scopus_Q1.csv`</span>, <span class="in">`Scopus_Q2.csv`</span>, <span class="in">`WoS_Q1.txt`</span>, <span class="in">`WoS_Q2.txt`</span>, <span class="in">`OpenAlex_Q1.json`</span>, <span class="in">`OpenAlex_Q2.json`</span> <span class="pp">|</span></span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Output** <span class="pp">|</span> <span class="in">`data/raw/Scopus_merged.csv`</span>, <span class="in">`WoS_merged.txt`</span>, <span class="in">`OpenAlex_merged.json`</span>, <span class="in">`data/raw/dataset_raw.csv`</span>, <span class="in">`data/processed/dataset_final.csv`</span> <span class="pp">|</span></span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Packages** <span class="pp">|</span> <span class="in">`jsonlite`</span>, <span class="in">`dplyr`</span> <span class="pp">|</span></span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>**Steps**</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Merge Q1 and Q2 per database.** Scopus (CSV) and WoS (tab-delimited) files are read with all</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>   columns as text and stacked; the OpenAlex JSON files are unwrapped from their <span class="in">`records`</span> list</span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>   and concatenated. The three merged files are written next to the originals.</span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Harmonise the schemas.** The three native formats are mapped to one 21-column table</span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>   (<span class="in">`Source_Database`</span>, <span class="in">`Title`</span>, <span class="in">`Authors`</span>, <span class="in">`Year`</span>, <span class="in">`DOI`</span>, <span class="in">`Cited_by_Count`</span>, <span class="in">`Document_Type`</span>,</span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Record_ID`</span>, <span class="in">`Author_Full_Names`</span>, <span class="in">`Source_Title`</span>, <span class="in">`Publisher`</span>, <span class="in">`ISSN`</span>, <span class="in">`Keywords`</span>,</span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Keywords_Plus`</span>, <span class="in">`Affiliations`</span>, <span class="in">`Corresponding_Author`</span>, <span class="in">`Open_Access`</span>, <span class="in">`Abstract`</span>,</span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>   <span class="in">`Cited_References`</span>, <span class="in">`Language`</span>, <span class="in">`Subject_Categories`</span>). The field mapping is in the</span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>   <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#field-harmonisation)</span>. Fields a source does not provide are left</span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>   empty (for OpenAlex: keywords plus, abstract, references, subject categories). The result is</span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>   saved as <span class="in">`dataset_raw.csv`</span>.</span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Print the raw counts** per database and in total.</span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**De-duplicate** (<span class="in">`deduplicate_records()`</span>): sort by database priority (WoS, Scopus, OpenAlex)</span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>   and year; drop repeated normalised DOIs; then drop records whose normalised title is identical</span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>   or a near-duplicate (token Jaccard ≥ 0.85 and sequence similarity ≥ 0.90, titles of at least</span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>   25 characters differing by at most 20). Details in</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>   <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#dedup)</span>. The surviving records are saved as <span class="in">`dataset_final.csv`</span>.</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a><span class="fu">### `02_openrefine_apply.R` {#script-02}</span></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a>Creates an OpenRefine project from <span class="in">`dataset_final.csv`</span>, applies <span class="in">`openrefine/operations.json`</span>,</span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a>exports <span class="in">`data/curated/dataset_refined.tsv`</span> and deletes the project.</span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a><span class="fu">### `03_convert_to_wos.R` {#script-03}</span></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a>Converts a curated CSV/TSV (this schema, a native Scopus CSV or a WoS tab export) to the Web of</span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>Science plain-text format: <span class="in">`Rscript scripts/03_convert_to_wos.R input output`</span>.</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a><span class="fu">### `04_build_M.R` {#script-04}</span></span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a>Imports <span class="in">`savedrecs.txt`</span> with <span class="in">`convert2df()`</span>, checks record identity, recodes 2025 to 2024 and</span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a>saves <span class="in">`dataset_final.RData`</span> (969 documents).</span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a><span class="fu">### `05_analysis.R` {#script-05}</span></span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a>Produces figures <span class="in">`fig01`</span>–<span class="in">`fig12`</span>, the tables and <span class="in">`session_info.txt`</span> with a fixed seed</span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a>(<span class="in">`set.seed(2026)`</span>). A failed block prints <span class="in">`[FAILED]`</span> and the script continues.</span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Expected values {#expected-values}</span></span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>A correct run of script 01 reproduces the values below. The first table shows the</span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a>**raw hits per query**, as they appear in the exports in <span class="in">`data/raw/`</span>; the second compares the</span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a>corpus counts with the data files in this repository when the site is built.</span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Database <span class="pp">|</span> Query 1 <span class="pp">|</span> Query 2 <span class="pp">|</span> Q1 + Q2 <span class="pp">|</span></span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---:|---:|---:|</span></span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scopus <span class="pp">|</span> 249 <span class="pp">|</span> 501 <span class="pp">|</span> 750 <span class="pp">|</span></span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Web of Science <span class="pp">|</span> 168 <span class="pp">|</span> 275 <span class="pp">|</span> 443 <span class="pp">|</span></span>
+<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenAlex <span class="pp">|</span> 234 <span class="pp">|</span> 426 <span class="pp">|</span> 660 <span class="pp">|</span></span>
+<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Total** | **651** | **1,202** | **1,853** <span class="pp">|</span></span>
+<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-173"><a href="#cb5-173" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb5-174"><a href="#cb5-174" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-expected</span></span>
+<span id="cb5-175"><a href="#cb5-175" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-176"><a href="#cb5-176" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Expected corpus counts vs. counts computed from the data files"</span></span>
+<span id="cb5-177"><a href="#cb5-177" aria-hidden="true" tabindex="-1"></a>cnt <span class="ot">&lt;-</span> <span class="cf">function</span>(d, s) <span class="fu">sum</span>(d<span class="sc">$</span>Source_Database <span class="sc">==</span> s)</span>
+<span id="cb5-178"><a href="#cb5-178" aria-hidden="true" tabindex="-1"></a>exp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-179"><a href="#cb5-179" aria-hidden="true" tabindex="-1"></a>  <span class="at">Quantity =</span> <span class="fu">c</span>(<span class="st">"Records identified (Scopus)"</span>, <span class="st">"Records identified (Web of Science)"</span>,</span>
+<span id="cb5-180"><a href="#cb5-180" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Records identified (OpenAlex)"</span>, <span class="st">"Records identified (total)"</span>,</span>
+<span id="cb5-181"><a href="#cb5-181" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Unique records after de-duplication"</span>, <span class="st">"Duplicates removed"</span>,</span>
+<span id="cb5-182"><a href="#cb5-182" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Retained from Web of Science"</span>, <span class="st">"Retained from Scopus"</span>, <span class="st">"Retained from OpenAlex"</span>),</span>
+<span id="cb5-183"><a href="#cb5-183" aria-hidden="true" tabindex="-1"></a>  <span class="at">Expected =</span> <span class="fu">c</span>(<span class="dv">750</span>, <span class="dv">443</span>, <span class="dv">660</span>, <span class="dv">1853</span>, <span class="dv">970</span>, <span class="dv">883</span>, <span class="dv">436</span>, <span class="dv">324</span>, <span class="dv">210</span>),</span>
+<span id="cb5-184"><a href="#cb5-184" aria-hidden="true" tabindex="-1"></a>  <span class="at">Observed =</span> <span class="fu">c</span>(<span class="fu">cnt</span>(raw, <span class="st">"Scopus"</span>), <span class="fu">cnt</span>(raw, <span class="st">"Web of Science"</span>), <span class="fu">cnt</span>(raw, <span class="st">"OpenAlex"</span>), <span class="fu">nrow</span>(raw),</span>
+<span id="cb5-185"><a href="#cb5-185" aria-hidden="true" tabindex="-1"></a>               <span class="fu">nrow</span>(df), <span class="fu">nrow</span>(raw) <span class="sc">-</span> <span class="fu">nrow</span>(df),</span>
+<span id="cb5-186"><a href="#cb5-186" aria-hidden="true" tabindex="-1"></a>               <span class="fu">cnt</span>(df, <span class="st">"Web of Science"</span>), <span class="fu">cnt</span>(df, <span class="st">"Scopus"</span>), <span class="fu">cnt</span>(df, <span class="st">"OpenAlex"</span>))</span>
+<span id="cb5-187"><a href="#cb5-187" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-188"><a href="#cb5-188" aria-hidden="true" tabindex="-1"></a>exp<span class="sc">$</span>Status <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(exp<span class="sc">$</span>Expected <span class="sc">==</span> exp<span class="sc">$</span>Observed, <span class="st">"match"</span>, <span class="st">"DIFFERS"</span>)</span>
+<span id="cb5-189"><a href="#cb5-189" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(exp, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>))</span>
+<span id="cb5-190"><a href="#cb5-190" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-191"><a href="#cb5-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-192"><a href="#cb5-192" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Building and publishing the site</span></span>
+<span id="cb5-193"><a href="#cb5-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-194"><a href="#cb5-194" aria-hidden="true" tabindex="-1"></a>The site is a Quarto website in <span class="in">`site/`</span>, configured with <span class="in">`output-dir: ../docs`</span> so rendered</span>
+<span id="cb5-195"><a href="#cb5-195" aria-hidden="true" tabindex="-1"></a>files are written to the repository root <span class="in">`/docs`</span>. Its pages read the committed figures and</span>
+<span id="cb5-196"><a href="#cb5-196" aria-hidden="true" tabindex="-1"></a>tables, plus the CSV files in <span class="in">`data/`</span>, so rendering does not require <span class="in">`bibliometrix`</span>.</span>
+<span id="cb5-197"><a href="#cb5-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-198"><a href="#cb5-198" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb5-199"><a href="#cb5-199" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render site        <span class="co"># builds ../docs/</span></span>
+<span id="cb5-200"><a href="#cb5-200" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview site       <span class="co"># local preview with live reload</span></span>
+<span id="cb5-201"><a href="#cb5-201" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-202"><a href="#cb5-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-203"><a href="#cb5-203" aria-hidden="true" tabindex="-1"></a>**Publishing to GitHub Pages.** Commit the rendered <span class="in">`/docs`</span> output to <span class="in">`main`</span>, and in GitHub repository settings set</span>
+<span id="cb5-204"><a href="#cb5-204" aria-hidden="true" tabindex="-1"></a>**Pages → Source** to deploy from the <span class="in">`main`</span> branch and <span class="in">`/docs`</span> folder.</span>
+<span id="cb5-205"><a href="#cb5-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-206"><a href="#cb5-206" aria-hidden="true" tabindex="-1"></a><span class="fu">## 8. Data availability and provenance {#data}</span></span>
+<span id="cb5-207"><a href="#cb5-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-208"><a href="#cb5-208" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Source <span class="pp">|</span> How the data were obtained <span class="pp">|</span> Date <span class="pp">|</span></span>
+<span id="cb5-209"><a href="#cb5-209" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|</span></span>
+<span id="cb5-210"><a href="#cb5-210" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Scopus <span class="pp">|</span> Advanced search with the strings in <span class="co">[</span><span class="ot">Methodology</span><span class="co">](methodology.qmd#queries)</span>, exported as CSV <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
+<span id="cb5-211"><a href="#cb5-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Web of Science <span class="pp">|</span> Core Collection search with the strings above, exported as tab-delimited text <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
+<span id="cb5-212"><a href="#cb5-212" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OpenAlex <span class="pp">|</span> API queries with the strings above; query text and date are stored in each JSON file <span class="pp">|</span> November 2026 <span class="pp">|</span></span>
+<span id="cb5-213"><a href="#cb5-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-214"><a href="#cb5-214" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
+<span id="cb5-215"><a href="#cb5-215" aria-hidden="true" tabindex="-1"></a><span class="fu">## Licensing of database exports</span></span>
+<span id="cb5-216"><a href="#cb5-216" aria-hidden="true" tabindex="-1"></a>Scopus and Web of Science exports are provided under the databases' licence terms, which may</span>
+<span id="cb5-217"><a href="#cb5-217" aria-hidden="true" tabindex="-1"></a>restrict public redistribution of full records. Before publishing the repository, check what your</span>
+<span id="cb5-218"><a href="#cb5-218" aria-hidden="true" tabindex="-1"></a>institution's licence allows. If redistribution is restricted, publish only identifiers (Scopus</span>
+<span id="cb5-219"><a href="#cb5-219" aria-hidden="true" tabindex="-1"></a>EID, WoS accession number, DOI) together with the queries, and let readers re-export the records.</span>
+<span id="cb5-220"><a href="#cb5-220" aria-hidden="true" tabindex="-1"></a>OpenAlex data are openly licensed (CC0).</span>
+<span id="cb5-221"><a href="#cb5-221" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb5-222"><a href="#cb5-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-223"><a href="#cb5-223" aria-hidden="true" tabindex="-1"></a>Database content changes over time (new records, corrected metadata, updated citation counts), so</span>
+<span id="cb5-224"><a href="#cb5-224" aria-hidden="true" tabindex="-1"></a>re-running the queries later will not return exactly the same records. The exports in <span class="in">`data/raw/`</span></span>
+<span id="cb5-225"><a href="#cb5-225" aria-hidden="true" tabindex="-1"></a>are the frozen reference for all results.</span>
+<span id="cb5-226"><a href="#cb5-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-227"><a href="#cb5-227" aria-hidden="true" tabindex="-1"></a><span class="fu">## 9. Known limitations</span></span>
+<span id="cb5-228"><a href="#cb5-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-229"><a href="#cb5-229" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Author names** are harmonised to surname + initials; different people sharing both are merged</span>
+<span id="cb5-230"><a href="#cb5-230" aria-hidden="true" tabindex="-1"></a>  and one person with several spellings is split, so author counts are approximate.</span>
+<span id="cb5-231"><a href="#cb5-231" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**No relevance screening** was applied, so off-topic (mostly graph-theoretic) records are in the</span>
+<span id="cb5-232"><a href="#cb5-232" aria-hidden="true" tabindex="-1"></a>  corpus. See <span class="co">[</span><span class="ot">Data quality</span><span class="co">](methodology.qmd#quality)</span>.</span>
+<span id="cb5-233"><a href="#cb5-233" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Software versions.** <span class="in">`bibliometrix`</span> changes function arguments between versions; the figures</span>
+<span id="cb5-234"><a href="#cb5-234" aria-hidden="true" tabindex="-1"></a>  were produced with the versions recorded in <span class="in">`session_info.txt`</span>.</span>
+<span id="cb5-235"><a href="#cb5-235" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Network layouts** are stochastic; the seed is fixed, but a different <span class="in">`bibliometrix`</span> or</span>
+<span id="cb5-236"><a href="#cb5-236" aria-hidden="true" tabindex="-1"></a>  <span class="in">`igraph`</span> version can still change a layout, never the underlying values.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

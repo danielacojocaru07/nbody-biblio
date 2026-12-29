@@ -13,25 +13,27 @@ df  <- read_csv_utf8("../data/processed/dataset_final.csv")
 ```
 
 Every number, table and figure of this investigation can be regenerated from the raw database
-exports with three R scripts. This page documents the environment, each script step by step, the
+exports with five R scripts and OpenRefine. This page documents the environment, each script step by step, the
 values a correct run must produce, and how the website is built from the results.
 
 ## 1. Pipeline overview
 
 ```{mermaid}
 %%| fig-cap: "From raw database exports to the published site."
-flowchart LR
+flowchart TD
     R["data/raw/<br/>Scopus · WoS · OpenAlex<br/>Q1 + Q2 exports"] --> S1["01_prepare_dataset.R<br/>merge · harmonise · de-duplicate"]
     S1 --> F["data/processed/<br/>dataset_final.csv"]
-    F --> S2["02_run_analysis.R<br/>bibliometrix object M"]
+    F --> OR["02_openrefine_apply.R<br/>curation"]
+    OR --> C["03_convert_to_wos.R<br/>WoS plain text"]
+    C --> S2["04_build_M.R<br/>bibliometrix object M"]
     S2 --> RD["dataset_final.RData"]
-    RD --> S3["03_figures_tables.R<br/>figures · tables"]
+    RD --> S3["05_analysis.R<br/>figures · tables"]
     S3 --> O["site/figures/<br/>site/tables/"]
     O --> Q["Quarto site<br/>(rendered to /docs)"]
 ```
 
 The scripts are independent of Biblioshiny and VOSviewer. The site itself does **not** recompute
-anything heavy: it reads the figures and tables written by script 03, so it renders quickly and
+anything heavy: it reads the figures and tables written by script 05, so it renders quickly and
 identically on any machine.
 
 ## 2. Repository layout
@@ -42,17 +44,22 @@ identically on any machine.
 ├─ .gitignore                     marks ignored files and directories
 ├─ data/
 │  ├─ raw/                        database exports (Q1, Q2, merged) and dataset_raw.csv
-│  └─ processed/                  dataset_final.csv, dataset_final.RData
+│  ├─ processed/                  dataset_final.csv, dataset_final.RData
+│  └─ curated/                    dataset_refined.tsv, savedrecs.txt
 ├─ docs/                          rendered site output (GitHub Pages root)
+├─ openrefine/operations.json     curation history
+├─ run_all.R                      runs scripts 01 to 05
 ├─ scripts/
 │  ├─ 01_prepare_dataset.R
-│  ├─ 02_run_analysis.R
-│  └─ 03_figures_tables.R
+│  ├─ 02_openrefine_apply.R
+│  ├─ 03_convert_to_wos.R
+│  ├─ 04_build_M.R
+│  └─ 05_analysis.R
 └─ site/                          Quarto project
    ├─ _quarto.yml
    ├─ index.qmd · methodology.qmd · results.qmd · reproducibility.qmd
-   ├─ figures/                    written by script 03
-   └─ tables/                     written by script 03
+   ├─ figures/                    written by script 05
+   └─ tables/                     written by script 05
 ```
 
 ## 3. Environment
@@ -62,41 +69,24 @@ identically on any machine.
 | Component | Requirement |
 |---|---|
 | R | 4.3 or later |
+| OpenRefine | 3.9.3, running at `http://127.0.0.1:3333` |
 | Quarto | 1.4 or later (the site uses Mermaid diagrams and panel tabsets) |
 | R packages (data) | `jsonlite`, `dplyr` |
-| R packages (analysis) | `bibliometrix`, `ggplot2`, `tidyr`, `maps` |
+| R packages (analysis) | `bibliometrix`, `ggplot2`, `tidyr`, `maps`, `httr2` |
 | R packages (site) | `knitr`, `rmarkdown` |
 
 `bibliometrix` has many dependencies; on Linux, the system libraries for `curl`, `openssl` and
 `xml2` are needed before installing it.
 
-The exact package versions are pinned with **renv**. After running script 03, the versions used
-are also written to [`site/tables/session_info.txt`](tables/session_info.txt).
-
-### Restoring the environment
-
-From the repository root, in R:
-
-```r
-install.packages("renv")
-renv::restore()        # installs the versions listed in renv.lock
-```
-
-### Creating or updating the lockfile (maintainers)
-
-```r
-renv::init()           # first time only
-renv::snapshot()       # after installing or upgrading packages
-```
+The package versions used for the figures are written to
+[`site/tables/session_info.txt`](tables/session_info.txt).
 
 ## 4. Running the pipeline
 
-All scripts must be run **from the repository root**, in order:
+Start OpenRefine, then run from the **repository root**:
 
 ```bash
-Rscript scripts/01_prepare_dataset.R
-Rscript scripts/02_run_analysis.R
-Rscript scripts/03_figures_tables.R
+Rscript run_all.R
 ```
 
 Then render the website (configured in `site/_quarto.yml` with `output-dir: ../docs`):
@@ -106,7 +96,7 @@ quarto render site
 ```
 
 Script 01 compares titles pairwise in plain R, so the de-duplication step can take a while on
-~1,850 records. Scripts 01 and 02 print their key counts as messages; compare them with the
+~1,850 records. Scripts 01, 03 and 04 print their key counts as messages; compare them with the
 [expected values](#expected-values) below.
 
 ## 5. Script reference
@@ -141,62 +131,29 @@ Script 01 compares titles pairwise in plain R, so the de-duplication step can ta
    25 characters differing by at most 20). Details in
    [Methodology](methodology.qmd#dedup). The surviving records are saved as `dataset_final.csv`.
 
-### `02_run_analysis.R` {#script-02}
+### `02_openrefine_apply.R` {#script-02}
 
-**Purpose.** Convert `dataset_final.csv` into the `bibliometrix` data frame `M`.
+Creates an OpenRefine project from `dataset_final.csv`, applies `openrefine/operations.json`,
+exports `data/curated/dataset_refined.tsv` and deletes the project.
 
-| | |
-|---|---|
-| **Input** | `data/processed/dataset_final.csv` |
-| **Output** | `data/processed/dataset_final.RData` (object `M`) |
-| **Packages** | `bibliometrix` |
+### `03_convert_to_wos.R` {#script-03}
 
-**Steps**
+Converts a curated CSV/TSV (this schema, a native Scopus CSV or a WoS tab export) to the Web of
+Science plain-text format: `Rscript scripts/03_convert_to_wos.R input output`.
 
-1. **Read the final CSV** (empty strings and `NA` become missing values).
-2. **Recode the publication year.** Records dated 2025 (early-access articles) are assigned to
-   2024, so the study period is 2015–2024. The script prints how many records were recoded; the
-   CSV keeps the original year.
-3. **Harmonise authors.** OpenAlex names ("First Last") become `LAST F`; Scopus and WoS names are
-   reduced to upper-case initials form, so one author has one label across databases.
-4. **Normalise document types** to `ARTICLE`, `REVIEW`, `PREPRINT` or `CONFERENCE PAPER`.
-5. **Build `M`** with WoS field tags (`AU`, `AF`, `TI`, `SO`, `PY`, `TC`, `DT`, `DE`, `ID`, `AB`,
-   `C1`, `RP`, `CR`, `LA`, `WC`, `PU`, `SN`, `OA`, `DI`, `UT`, `SOURCE_DB`). Text fields are
-   upper-cased; OpenAlex affiliations are set to missing; `NR` (number of references) is
-   computed; records without author, title or year are dropped.
-6. **Finish and save.** The short reference `SR` is generated with `metaTagExtraction()`, the
-   object is tagged `DB = "ISI"`, saved, and a `biblioAnalysis()` summary is printed.
+### `04_build_M.R` {#script-04}
 
-### `03_figures_tables.R` {#script-03}
+Imports `savedrecs.txt` with `convert2df()`, checks record identity, recodes 2025 to 2024 and
+saves `dataset_final.RData` (969 documents).
 
-**Purpose.** Produce every figure and table shown on the [Main findings](results.qmd) page.
+### `05_analysis.R` {#script-05}
 
-| | |
-|---|---|
-| **Input** | `data/processed/dataset_final.RData` |
-| **Output** | `site/figures/*.png`, `site/tables/*.csv`, `site/tables/session_info.txt` |
-| **Packages** | `bibliometrix`, `dplyr`, `tidyr`, `ggplot2`, `maps` |
-
-**Steps**
-
-1. **Derive fields.** Country and institution tags are extracted; author keywords and Keywords
-   Plus are merged into one keyword field.
-2. **Summary tables** from `biblioAnalysis()`.
-3. **Figures and tables (`fig01`–`fig12`)**: annual production (`fig01`), document types (`fig02`),
-   citations per year (`fig03`), sources over time (`fig04`), source h-index (`fig05`), country
-   production map via `ggplot2` + `maps` (`fig06`), most locally cited references (`fig07`),
-   co-citation network (`fig08`), keyword co-occurrence network (`fig09`), thematic map (`fig10`),
-   MCA (`fig11`), and trend topics (`fig12`).
-4. **Record the environment** in `session_info.txt`.
-
-Each block runs independently: if one analysis fails, the script prints `[FAILED] <name>` with
-the reason and continues. Parameters are listed in the
-[Methodology](methodology.qmd#analysis-parameters), and the random seed is fixed
-(`set.seed(2026)`).
+Produces figures `fig01`–`fig12`, the tables and `session_info.txt` with a fixed seed
+(`set.seed(2026)`). A failed block prints `[FAILED]` and the script continues.
 
 ## 6. Expected values {#expected-values}
 
-A correct run of scripts 01 and 02 reproduces the values below. The first table shows the
+A correct run of script 01 reproduces the values below. The first table shows the
 **raw hits per query**, as they appear in the exports in `data/raw/`; the second compares the
 corpus counts with the data files in this repository when the site is built.
 
@@ -237,11 +194,7 @@ quarto render site        # builds ../docs/
 quarto preview site       # local preview with live reload
 ```
 
-If R cannot find its packages while rendering, make sure the renv project is active
-(`renv::activate()` from the repository root) and run the command from the repository root.
-
-**Publishing to GitHub Pages.** Commit the rendered `/docs` output to `main` (or run the
-workflow in `.github/workflows/publish.yml`), and in GitHub repository settings set
+**Publishing to GitHub Pages.** Commit the rendered `/docs` output to `main`, and in GitHub repository settings set
 **Pages → Source** to deploy from the `main` branch and `/docs` folder.
 
 ## 8. Data availability and provenance {#data}
@@ -272,6 +225,6 @@ are the frozen reference for all results.
 - **No relevance screening** was applied, so off-topic (mostly graph-theoretic) records are in the
   corpus. See [Data quality](methodology.qmd#quality).
 - **Software versions.** `bibliometrix` changes function arguments between versions; the figures
-  were produced with the versions recorded in `renv.lock` and `session_info.txt`.
+  were produced with the versions recorded in `session_info.txt`.
 - **Network layouts** are stochastic; the seed is fixed, but a different `bibliometrix` or
   `igraph` version can still change a layout, never the underlying values.
