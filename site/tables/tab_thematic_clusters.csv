@@ -1,66 +1,72 @@
 "groups","words","name_full","n","centrality","density","rcentrality","rdensity","name","color","freq","fuzzy_cardinality"
-1,"hamiltonian graph 7.8
-hamiltonians 4.8
-hamiltonian graphs 3.1
-graph theory 3
-hamiltonian cycle 2.1
-graphic methods 1.8
-hamiltonian cycles 1.7
-hamiltonicity 1.2
-cycles 0.9
-planar graph 0.8","hamiltonian graph
-hamiltonians",95,1.84756020181234,30.246007774785,4,5,"hamiltonian graph","#E41A1C80",1098,360.15850285285
-2,"machine learning 6.9
-hamiltonian neural networks 3.8
-ordinary differential equations 3.6
-dynamical systems 3.2
-physics-informed machine learning 3.1
-machine-learning 2.8
-neural ordinary differential equations 2.7
-hamiltonian systems 2
-neural ordinary differential equation 1.8
-deep neural networks 1.8","machine learning
-hamiltonian neural networks",46,3.55875693304619,31.1190950841726,5,6,"machine learning","#377EB880",523,150.480561383142
-3,"neural-networks 6.2
-deep learning 4
-physics-informed neural networks 3.1
-dynamics 2.8
-inductive bias 2.6
-learning systems 2.3
-graph neural networks 2.2
-lagrange multipliers 2.1
-lagrangian 1.7
-forecasting 1.5","neural-networks
-deep learning",47,4.92223851382034,27.5357902374479,6,3,"neural-networks","#4DAF4A80",554,139.507842946103
-4,"neural networks 8.3
-artificial neural networks 2.7
-orbits 2.5
-three-body problem 2.3
-n-body simulations 2.1
-methods: numerical 1.9
-celestial mechanics 1.8
-stability 1.8
-systems 1.8
-numerical methods 1.6","neural networks
-artificial neural networks",36,1.62565393845185,28.3328720380638,3,4,"neural networks","#984EA380",278,133.114412080632
-5,"interpretability 5.2
-algorithm 5.2
-property 4.5
-model 4.4
-artificial neural network 4.4
-prediction 4.1
-article 4.1
-network architecture 3
-neural network 2.8
-convolution 2.3","interpretability
-algorithm",17,1.40138951957134,25.5625878646241,2,1,"interpretability","#FF7F0080",129,79.8873743735848
-6,"hamilton cycle 11
-adjacency matrix 8.5
-spectral radius 6
-locally hamiltonian 5.2
-maximum degree 4.4
-locally traceable 4.4
-toeplitz graph 4.3
-hyper-hamiltonian graph 4.3
-polynomials 3.6","hamilton cycle
-adjacency matrix",9,0.294443889443889,25.9639804639805,1,2,"hamilton cycle","#A6562880",60,52.8513063636875
+1,"hamiltonian graph 11
+hamiltonian 5.5
+hamiltonian cycle 4.7
+graph theory 3.2
+graphic methods 1.9
+planar graph 1.3
+hamiltonicity 1.3
+algorithm 1.3
+graph 1.2
+eulerian graph 1.1","hamiltonian graph
+hamiltonian",74,2.21959603198796,29.8397540430253,6,4,"hamiltonian graph","#E41A1C80",1036,315.902626342754
+2,"neural network 6
+machine learning 4.6
+physics-informed neural network 2.6
+hamiltonian neural network 2.6
+deep learning 2.5
+ordinary differential equation 2.3
+dynamical systems 2
+physics-informed machine learning 1.9
+dynamics 1.8
+inductive bias 1.7","neural network
+machine learning",65,4.97349823301728,30.1985079197545,7,6,"neural network","#377EB880",915,202.87546254464
+3,"neural ordinary differential equation 10.5
+artificial neural network 6.4
+n-body simulation 3.5
+interpretability 3.3
+model 2.8
+article 2.6
+prediction 2.6
+performance 2.4
+convolutional neural network 2.1
+mpi 2","neural ordinary differential equation
+artificial neural network",23,1.57218469778029,25.1477937242987,5,2,"neural ordinary differential equation","#4DAF4A80",209,112.973504903906
+4,"cycle 7.8
+cubic graph 3.9
+non-hamiltonian graphs 3.3
+planar 3.3
+graph labeling 3.2
+hypohamiltonian 3
+non-hamiltonian 2.7
+girth 2.3
+locally hamiltonian 2.3
+maximum degree 2","cycle
+cubic graph",22,0.474080148246815,28.4046717171717,2,3,"cycle","#984EA380",144,91.6739071837644
+5,"deep neural network 8.6
+message passing 4.8
+inverse problem 4.5
+reinforcement learning 4.4
+hamiltonian monte carlo 3.6
+partial differential equations 3.2
+uncertainty analysis 2.5
+uncertainty quantification 2.4
+bayesian inference 2.3
+particle dynamics 2.3","deep neural network
+message passing",18,1.02517320098202,29.9803391053391,4,5,"deep neural network","#FF7F0080",119,68.4515230370164
+6,"numerical methods 4.9
+orbits 3.7
+three-body problem 3.7
+celestial mechanics 2.7
+stability 2.7
+systems 2.6
+chaos 2.3
+networks 2.3
+moon 2.2
+simulations 2.1","numerical methods
+orbits",27,0.979656288700406,31.668340371473,3,7,"numerical methods","#A6562880",183,92.7941670872817
+7,"adjacency matrix 18.7
+spectral radius 13.1
+toeplitz graph 9.4
+hyper-hamiltonian graph 9.4","adjacency matrix
+spectral radius",4,0.0488095238095238,21,1,1,"adjacency matrix","#F781BF80",27,32.3288089006373

@@ -1,0 +1,872 @@
+[
+  {
+    "op": "core/column-move",
+    "columnName": "Record_ID",
+    "index": 0,
+    "description": "Record_ID first (record key)"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords",
+    "expression": "grel:value.toLowercase().replace(/[\\u2010-\\u2015]/,'-').replace(/\\s*-\\s*/,'-').replace(/\\s+/,' ').replace(/\\bphysic[- ]informed\\b/,'physics-informed').replace(/\\bphysics informed\\b/,'physics-informed').replace(/\\b(neural|machine|deep)-(network|networks|learning)\\b/,'$1 $2').replace(/\\.(?=\\s*(;|$))/,'')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Normalise case, hyphens and spelling variants"
+  },
+  {
+    "op": "core/multivalued-cell-split",
+    "columnName": "Keywords",
+    "keyColumnName": "Record_ID",
+    "mode": "separator",
+    "separator": ";",
+    "regex": false,
+    "description": "Split Keywords"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords",
+    "expression": "grel:value.trim()",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Trim"
+  },
+  {
+    "op": "core/mass-edit",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords",
+    "expression": "value",
+    "edits": [
+      {
+        "from": [
+          "hamiltonian graphs"
+        ],
+        "to": "hamiltonian graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "neural networks"
+        ],
+        "to": "neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonian cycles",
+          "hamilton cycle",
+          "hamilton cycles"
+        ],
+        "to": "hamiltonian cycle",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonian neural networks"
+        ],
+        "to": "hamiltonian neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "lagrangian neural networks"
+        ],
+        "to": "lagrangian neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "symplectic neural networks"
+        ],
+        "to": "symplectic neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "graph neural networks",
+          "gnn",
+          "gnns"
+        ],
+        "to": "graph neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "ordinary differential equations",
+          "ordinary differential-equations"
+        ],
+        "to": "ordinary differential equation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "differential equations",
+          "differential-equations"
+        ],
+        "to": "differential equation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "artificial neural networks"
+        ],
+        "to": "artificial neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "deep neural networks"
+        ],
+        "to": "deep neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "convolutional neural networks"
+        ],
+        "to": "convolutional neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "neural network models"
+        ],
+        "to": "neural network model",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "planar graphs"
+        ],
+        "to": "planar graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "regular graphs"
+        ],
+        "to": "regular graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "line graphs"
+        ],
+        "to": "line graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "cubic graphs"
+        ],
+        "to": "cubic graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "complete graphs"
+        ],
+        "to": "complete graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "eulerian graphs"
+        ],
+        "to": "eulerian graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "bipartite graphs"
+        ],
+        "to": "bipartite graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "claw-free graphs"
+        ],
+        "to": "claw-free graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "forbidden subgraphs"
+        ],
+        "to": "forbidden subgraph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "spanning trees"
+        ],
+        "to": "spanning tree",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonian systems"
+        ],
+        "to": "hamiltonian system",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "mechanical systems"
+        ],
+        "to": "mechanical system",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "n-body simulations"
+        ],
+        "to": "n-body simulation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "n-body problems"
+        ],
+        "to": "n-body problem",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "symplectic integrators"
+        ],
+        "to": "symplectic integrator",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "conservation laws"
+        ],
+        "to": "conservation law",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "periodic orbits"
+        ],
+        "to": "periodic orbit",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "complex networks"
+        ],
+        "to": "complex network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "inverse problems"
+        ],
+        "to": "inverse problem",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "algorithms"
+        ],
+        "to": "algorithm",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "graphs"
+        ],
+        "to": "graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "cycles"
+        ],
+        "to": "cycle",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonians"
+        ],
+        "to": "hamiltonian",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "neural ordinary differential equations",
+          "neural ode",
+          "neural odes",
+          "neural-ode"
+        ],
+        "to": "neural ordinary differential equation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "physics-informed neural networks",
+          "pinn",
+          "pinns"
+        ],
+        "to": "physics-informed neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "traceable graphs"
+        ],
+        "to": "traceable graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "three body problem"
+        ],
+        "to": "three-body problem",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "methods: numerical"
+        ],
+        "to": "numerical methods",
+        "fromBlank": false,
+        "fromError": false
+      }
+    ],
+    "description": "Merge reviewed keyword variants"
+  },
+  {
+    "op": "core/multivalued-cell-join",
+    "columnName": "Keywords",
+    "keyColumnName": "Record_ID",
+    "separator": "; ",
+    "description": "Join Keywords"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords",
+    "expression": "grel:value.split(';').trim().uniques().join('; ')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Remove repeated keywords"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords_Plus",
+    "expression": "grel:value.toLowercase().replace(/[\\u2010-\\u2015]/,'-').replace(/\\s*-\\s*/,'-').replace(/\\s+/,' ').replace(/\\bphysic[- ]informed\\b/,'physics-informed').replace(/\\bphysics informed\\b/,'physics-informed').replace(/\\b(neural|machine|deep)-(network|networks|learning)\\b/,'$1 $2').replace(/\\.(?=\\s*(;|$))/,'')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Normalise case, hyphens and spelling variants"
+  },
+  {
+    "op": "core/multivalued-cell-split",
+    "columnName": "Keywords_Plus",
+    "keyColumnName": "Record_ID",
+    "mode": "separator",
+    "separator": ";",
+    "regex": false,
+    "description": "Split Keywords_Plus"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords_Plus",
+    "expression": "grel:value.trim()",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Trim"
+  },
+  {
+    "op": "core/mass-edit",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords_Plus",
+    "expression": "value",
+    "edits": [
+      {
+        "from": [
+          "hamiltonian graphs"
+        ],
+        "to": "hamiltonian graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "neural networks"
+        ],
+        "to": "neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonian cycles",
+          "hamilton cycle",
+          "hamilton cycles"
+        ],
+        "to": "hamiltonian cycle",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonian neural networks"
+        ],
+        "to": "hamiltonian neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "lagrangian neural networks"
+        ],
+        "to": "lagrangian neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "symplectic neural networks"
+        ],
+        "to": "symplectic neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "graph neural networks",
+          "gnn",
+          "gnns"
+        ],
+        "to": "graph neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "ordinary differential equations",
+          "ordinary differential-equations"
+        ],
+        "to": "ordinary differential equation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "differential equations",
+          "differential-equations"
+        ],
+        "to": "differential equation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "artificial neural networks"
+        ],
+        "to": "artificial neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "deep neural networks"
+        ],
+        "to": "deep neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "convolutional neural networks"
+        ],
+        "to": "convolutional neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "neural network models"
+        ],
+        "to": "neural network model",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "planar graphs"
+        ],
+        "to": "planar graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "regular graphs"
+        ],
+        "to": "regular graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "line graphs"
+        ],
+        "to": "line graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "cubic graphs"
+        ],
+        "to": "cubic graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "complete graphs"
+        ],
+        "to": "complete graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "eulerian graphs"
+        ],
+        "to": "eulerian graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "bipartite graphs"
+        ],
+        "to": "bipartite graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "claw-free graphs"
+        ],
+        "to": "claw-free graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "forbidden subgraphs"
+        ],
+        "to": "forbidden subgraph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "spanning trees"
+        ],
+        "to": "spanning tree",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonian systems"
+        ],
+        "to": "hamiltonian system",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "mechanical systems"
+        ],
+        "to": "mechanical system",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "n-body simulations"
+        ],
+        "to": "n-body simulation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "n-body problems"
+        ],
+        "to": "n-body problem",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "symplectic integrators"
+        ],
+        "to": "symplectic integrator",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "conservation laws"
+        ],
+        "to": "conservation law",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "periodic orbits"
+        ],
+        "to": "periodic orbit",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "complex networks"
+        ],
+        "to": "complex network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "inverse problems"
+        ],
+        "to": "inverse problem",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "algorithms"
+        ],
+        "to": "algorithm",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "graphs"
+        ],
+        "to": "graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "cycles"
+        ],
+        "to": "cycle",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "hamiltonians"
+        ],
+        "to": "hamiltonian",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "neural ordinary differential equations",
+          "neural ode",
+          "neural odes",
+          "neural-ode"
+        ],
+        "to": "neural ordinary differential equation",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "physics-informed neural networks",
+          "pinn",
+          "pinns"
+        ],
+        "to": "physics-informed neural network",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "traceable graphs"
+        ],
+        "to": "traceable graph",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "three body problem"
+        ],
+        "to": "three-body problem",
+        "fromBlank": false,
+        "fromError": false
+      },
+      {
+        "from": [
+          "methods: numerical"
+        ],
+        "to": "numerical methods",
+        "fromBlank": false,
+        "fromError": false
+      }
+    ],
+    "description": "Merge reviewed keyword variants"
+  },
+  {
+    "op": "core/multivalued-cell-join",
+    "columnName": "Keywords_Plus",
+    "keyColumnName": "Record_ID",
+    "separator": "; ",
+    "description": "Join Keywords_Plus"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Keywords_Plus",
+    "expression": "grel:value.split(';').trim().uniques().join('; ')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Remove repeated keywords"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Authors",
+    "expression": "grel:with(cells['Source_Database'].value, db, forEach(value.split(';'), a, with(a.trim().replace(/\\s+/,' '), n, if(db=='Scopus', with(if(n.contains(','), n, n.replace(/^(.*?) ((?:\\S*\\.)+(?: Jr\\.?)?)$/, '$1, $2')), s, if(s.contains(','), s.split(',')[0] + ', ' + s.split(',')[1].replace(/[.\\- ]/,'').replace('Jr',''), s)), if(db=='OpenAlex', if(n.contains(','), n, with(n.replace('.',' ').replace(/\\s+/,' ').trim().split(' '), t, if(t.length()<2, n, t[t.length()-1] + ', ' + forEach(t.slice(0,t.length()-1), w, w[0].toUppercase()).join('')))), n)))).join('; '))",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Author names to 'Surname, INITIALS'"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Author_Full_Names",
+    "expression": "grel:value.replace(/\\s*\\(\\d+\\)/,'')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Remove Scopus author IDs"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Affiliations",
+    "expression": "grel:value.replace(/\\b(Universit(y|at|é|e|à|a|ad|ade))(?![\\p{L}])/,'Univ').replace(/\\b(Institute|Institut|Instituto)(?![\\p{L}])/,'Inst').replace(/\\b(Technology)(?![\\p{L}])/,'Technol').replace(/\\b(Department)(?![\\p{L}])/,'Dept').replace(/\\b(Laboratory)(?![\\p{L}])/,'Lab').replace(/\\b(Sciences|Science)(?![\\p{L}])/,'Sci').replace(/\\b(Engineering)(?![\\p{L}])/,'Engn').replace(/\\b(Polytechnical|Polytechnic)(?![\\p{L}])/,'Polytech').replace(/\\bUniv (of|at) (the )?/,'Univ ').replace(/\\bUniv Texas at Austin\\b/,'Univ Texas Austin').replace(/\\bPeoples R China\\b|\\bP\\.? ?R\\.? China\\b|People's Republic of China/,'China').replace(/\\bUnited States( of America)?\\b|\\bU\\.S\\.A\\.?/,'USA').replace(/, (England|Scotland|Wales|North Ireland|UK)(?=\\.?\\s*(;|$))/,', United Kingdom')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Harmonise institution words and country names"
+  },
+  {
+    "op": "core/text-transform",
+    "engineConfig": {
+      "facets": [],
+      "mode": "row-based"
+    },
+    "columnName": "Corresponding_Author",
+    "expression": "grel:value.replace(/\\b(Universit(y|at|é|e|à|a|ad|ade))(?![\\p{L}])/,'Univ').replace(/\\b(Institute|Institut|Instituto)(?![\\p{L}])/,'Inst').replace(/\\b(Technology)(?![\\p{L}])/,'Technol').replace(/\\b(Department)(?![\\p{L}])/,'Dept').replace(/\\b(Laboratory)(?![\\p{L}])/,'Lab').replace(/\\b(Sciences|Science)(?![\\p{L}])/,'Sci').replace(/\\b(Engineering)(?![\\p{L}])/,'Engn').replace(/\\b(Polytechnical|Polytechnic)(?![\\p{L}])/,'Polytech').replace(/\\bUniv (of|at) (the )?/,'Univ ').replace(/\\bUniv Texas at Austin\\b/,'Univ Texas Austin').replace(/\\bPeoples R China\\b|\\bP\\.? ?R\\.? China\\b|People's Republic of China/,'China').replace(/\\bUnited States( of America)?\\b|\\bU\\.S\\.A\\.?/,'USA').replace(/, (England|Scotland|Wales|North Ireland|UK)(?=\\.?\\s*(;|$))/,', United Kingdom')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10,
+    "description": "Harmonise institution words and country names"
+  }
+]

@@ -1,32 +1,22 @@
+# Run from the repository root, after 04_build_M.R
 suppressPackageStartupMessages({
   library(bibliometrix); library(dplyr); library(tidyr); library(ggplot2)
 })
 set.seed(2026)  # network layouts and clustering are stochastic
 
-get_repo_dir <- function() {
-  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) {
-    p <- tryCatch(rstudioapi::getActiveDocumentContext()$path, error = function(e) "")
-    if (nzchar(p)) {
-      d <- dirname(p)
-      if (basename(d) == "scripts") return(dirname(d))
-      return(d)
-    }
-  }
-  wd <- getwd()
-  if (basename(wd) == "scripts") return(dirname(wd))
-  wd
-}
-
-repo_dir <- get_repo_dir()
-
-# repo_dir <- "D:/University/Research Project/bilbiographic_investigation"
-fig_dir <- file.path(repo_dir, "site", "figures")
-tab_dir <- file.path(repo_dir, "site", "tables")
+fig_dir <- "site/figures"
+tab_dir <- "site/tables"
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tab_dir, recursive = TRUE, showWarnings = FALSE)
 
-load(file.path(repo_dir, "data", "processed", "dataset_final.RData"))  # -> M
+load("data/processed/dataset_final.RData")  # -> M
 stopifnot(exists("M"))
+
+# keep only the most frequent nodes before plotting (saves several GB of memory)
+top_nodes <- function(NM, k = 500) {
+  i <- order(Matrix::diag(NM), decreasing = TRUE)[seq_len(min(k, nrow(NM)))]
+  NM[i, i]
+}
 
 # ------------------------------------------------------------------ helpers
 col <- "#2C6E9B"
@@ -231,6 +221,13 @@ safe("fig06 country map", {
   save_gg(p, "fig06_country_production", w = 9, h = 5)
 })
 
+safe("top affiliations", {
+  a <- unlist(lapply(strsplit(na.omit(M$AU_UN), ";", fixed = TRUE), function(x) unique(trimws(x))))
+  t <- sort(table(a[!a %in% c("", "NOTREPORTED", "NOTDECLARED")]), decreasing = TRUE)
+  write_tab(head(as.data.frame(t, stringsAsFactors = FALSE) |> setNames(c("Affiliation", "Documents")), 15),
+            "tab_top_affiliations")
+})
+
 # ----------------------------------------- Fig 7: most locally cited references
 safe("fig07 local references", {
   CR <- citations(M, field = "article", sep = ";")
@@ -243,9 +240,20 @@ safe("fig07 local references", {
           "fig07_local_references", w = 9)
 })
 
+# Same work is cited in several string formats, so also count by first author + year
+safe("local references by author-year", {
+  keys <- lapply(strsplit(M$CR, ";", fixed = TRUE), function(x) {
+    k <- regmatches(toupper(trimws(x)), regexpr("^[^,]+, (19|20)[0-9]{2}(?=,|$)", toupper(trimws(x)), perl = TRUE))
+    unique(k)
+  })
+  t <- sort(table(unlist(keys)), decreasing = TRUE)
+  write_tab(head(as.data.frame(t, stringsAsFactors = FALSE) |> setNames(c("Author_Year", "Documents")), 20),
+            "tab_local_refs_author_year")
+})
+
 # ------------------------------------------------- Fig 8: co-citation network
 safe("fig08 cocitation network", {
-  NM <- biblioNetwork(M, analysis = "co-citation", network = "references", sep = ";")
+  NM <- top_nodes(biblioNetwork(M, analysis = "co-citation", network = "references", sep = ";"))
   net <- NULL
   save_base("fig08_cocitation_network", {
     par(mar = c(1, 1, 2.5, 1))
@@ -333,7 +341,7 @@ safe("fig11 MCA", {
 
 # ------------------------------------------------------- Fig 12: trend topics
 safe("fig12 trend topics", {
-  fy <- fieldByYear(Mkw, field = "ID", timespan = c(2015, 2025), min.freq = 5, n.items = 3,
+  fy <- fieldByYear(Mkw, field = "ID", timespan = c(2015, 2024), min.freq = 5, n.items = 3,
                     labelsize = 0.8, graph = FALSE)
   if (is.data.frame(fy$df)) write_tab(fy$df, "tab_trend_topics")
   save_gg(need(fy$graph, "fieldByYear$graph"), "fig12_trend_topics", w = 8, h = 7)
