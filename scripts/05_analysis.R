@@ -1,4 +1,4 @@
-# Run from the repository root, after 04_build_M.R
+# Run from the repository root, after 04_build.R
 suppressPackageStartupMessages({
   library(bibliometrix); library(dplyr); library(tidyr); library(ggplot2)
 })
@@ -8,6 +8,7 @@ fig_dir <- "site/figures"
 tab_dir <- "site/tables"
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tab_dir, recursive = TRUE, showWarnings = FALSE)
+source("scripts/tikz_export.R")  # data for the TikZ/pgfplots figures (tikz/data)
 
 load("data/processed/dataset_final.RData")  # -> M
 stopifnot(exists("M"))
@@ -73,6 +74,7 @@ safe("summary tables", {
 safe("fig01 annual production", {
   yr <- as.data.frame(table(Year = M$PY), stringsAsFactors = FALSE) |> mutate(Year = as.integer(Year))
   write_tab(yr, "tab_annual_production")
+  tikz_write(yr, "fig01_annual")
   p <- ggplot(yr, aes(Year, Freq)) +
     geom_line(data = filter(yr, Year <= 2024), colour = col, linewidth = 0.9) +
     geom_line(data = filter(yr, Year >= 2024), colour = col, linewidth = 0.9, linetype = "dashed") +
@@ -94,6 +96,7 @@ safe("fig02 document types", {
     dplyr::arrange(dplyr::desc(Freq))
   
   write_tab(dt, "tab_document_types")
+  tikz_ranked(dt, "Document_type", "Freq", "fig02_doctypes")
   
   labels_vec <- substr(trimws(dt$Document_type), 1, 45)
   dt_plot <- dt |>
@@ -119,6 +122,7 @@ safe("fig03 citations per publication year", {
   cy <- M |> group_by(Year = PY) |>
     summarise(Documents = n(), MeanTC = mean(TC, na.rm = TRUE), .groups = "drop")
   write_tab(cy, "tab_citations_by_year")
+  tikz_write(cy, "fig03_citations")
   p <- ggplot(cy, aes(Year, MeanTC)) + geom_col(fill = col) +
     scale_x_continuous(breaks = cy$Year) +
     labs(title = "Mean total citations per document, by publication year", x = NULL, y = "Citations")
@@ -129,6 +133,7 @@ safe("fig03 citations per publication year", {
 safe("fig04 sources production", {
   SG <- sourceGrowth(M, top = 5, cdf = TRUE)
   write_tab(SG, "tab_sources_growth")
+  tikz_series(SG, "fig04_sources")
   long <- pivot_longer(SG, -Year, names_to = "Source", values_to = "Cumulative")
   p <- ggplot(long, aes(Year, Cumulative, colour = Source)) + geom_line(linewidth = 0.9) +
     labs(title = "Sources' production over time (cumulative)", x = NULL, y = "Documents") +
@@ -142,6 +147,7 @@ safe("fig05 sources h-index", {
   H <- need(Hindex(M, field = "source", elements = top_src, sep = ";", years = Inf)$H, "Hindex$H")
   H <- H |> arrange(desc(h_index)) |> slice_head(n = 10)
   write_tab(H, "tab_sources_hindex")
+  tikz_ranked(H, "Element", "h_index", "fig05_hindex")
   save_gg(lollipop(H, "Element", "h_index", "Sources' local impact (h-index)", "h-index"),
           "fig05_sources_hindex", w = 8)
 })
@@ -197,6 +203,7 @@ safe("fig06 country map", {
     plot_df,
     by = c("region_upper" = "map_region")
   )
+  tikz_choropleth(map_joined, "fig06_map")
   
   p <- ggplot2::ggplot(map_joined, ggplot2::aes(long, lat, group = group, fill = Documents)) +
     ggplot2::geom_polygon(colour = "grey75", linewidth = 0.2) +
@@ -235,6 +242,7 @@ safe("fig07 local references", {
   names(cr) <- c("Reference", "Citations")
   cr <- cr |> arrange(desc(Citations)) |> slice_head(n = 10)
   write_tab(cr, "tab_local_references")
+  tikz_ranked(cr, "Reference", "Citations", "fig07_references")
   cr$Reference <- substr(cr$Reference, 1, 60)
   save_gg(lollipop(cr, "Reference", "Citations", "Most locally cited references", "Local citations"),
           "fig07_local_references", w = 9)
@@ -276,6 +284,7 @@ safe("fig08 cocitation network", {
     )
   }, w = 11, h = 8)
   if (!is.null(net$cluster_res)) write_tab(net$cluster_res, "tab_cocitation_clusters")
+  tikz_network(net, "fig08_cocitation")
 })
 
 # --------------------------------- Fig 9: keyword co-occurrence network + centrality
@@ -303,6 +312,7 @@ safe("fig09 keyword network", {
     )
   }, w = 11, h = 8)
   if (!is.null(net$cluster_res)) write_tab(net$cluster_res, "tab_keyword_network_centrality")
+  tikz_network(net, "fig09_keywords")
   kw <- sort(table(split_field(Mkw$ID)), decreasing = TRUE)
   write_tab(head(as.data.frame(kw, stringsAsFactors = FALSE) |> setNames(c("Keyword", "Occurrences")), 30),
             "tab_keyword_frequency")
@@ -330,6 +340,7 @@ safe("fig10 thematic map", {
   
   save_gg(p, "fig10_thematic_map", w = 9.5, h = 7.5)
   if (is.data.frame(tm$clusters)) write_tab(tm$clusters, "tab_thematic_clusters")
+  tikz_thematic(tm$clusters, "fig10_thematic")
 })
 
 # --------------------------------------------------- Fig 11: MCA of keywords
@@ -337,6 +348,7 @@ safe("fig11 MCA", {
   CS <- conceptualStructure(Mkw, field = "ID", method = "MCA", minDegree = 5, clust = "auto",
                             k.max = 5, stemming = FALSE, labelsize = 8, documents = 10, graph = FALSE)
   save_base("fig11_mca", print(need(CS$graph_terms, "conceptualStructure$graph_terms")))
+  tikz_factorial(CS, "fig11_mca")
 })
 
 # ------------------------------------------------------- Fig 12: trend topics
@@ -344,6 +356,7 @@ safe("fig12 trend topics", {
   fy <- fieldByYear(Mkw, field = "ID", timespan = c(2015, 2024), min.freq = 5, n.items = 3,
                     labelsize = 0.8, graph = FALSE)
   if (is.data.frame(fy$df)) write_tab(fy$df, "tab_trend_topics")
+  tikz_dotrange(need(fy$df_graph, "fieldByYear$df_graph"), "fig12_trends")
   save_gg(need(fy$graph, "fieldByYear$graph"), "fig12_trend_topics", w = 8, h = 7)
 })
 
